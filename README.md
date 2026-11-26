@@ -245,6 +245,20 @@ operator files and remain compatible with older summaries that contain inline
 `details`. Keep the operator directories with `summary.json` when copying a
 result if detailed reports must remain available.
 
+When a producer supplies `case_id`, performance details use it as the key
+and keep `shape_detail` for display; legacy reports still use shape keys.
+Duplicate case IDs within an operator are invalid. `sample_count` counts
+records, `shape_count` counts distinct shapes, and `speedup_count` counts
+available display ratios (including eligible external fallbacks). Missing
+ratios stay `null`. For producers that publish formal results, the aggregate
+`speedup`/`formal_speedup` only includes formal ratios; `formal_speedup_count`,
+`formal_status_counts`, `display_speedup` and `external_fallback_count` describe
+coverage separately. An external fallback can appear in details without
+turning a formal native failure into a pass. The scheduler's operator status
+still describes execution of the benchmark, not comparator qualification.
+The summary-level `speedup_source` remains the requested legacy preference;
+formal comparison provenance is per case in the detail records.
+
 The `env` object centralizes the test-critical environment and dependency
 versions detected by the scheduler:
 

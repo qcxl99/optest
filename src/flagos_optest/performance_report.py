@@ -15,7 +15,9 @@
 """Pure benchmark report parsing, shared by the scheduler and host tests."""
 
 import json
-from typing import Any
+import math
+from collections import Counter
+from statistics import fmean
 
 if __package__:
     from .consts import DTYPE_MAP
@@ -23,45 +25,32 @@ else:
     from consts import DTYPE_MAP  # type: ignore[no-redef]
 
 
-def _case_record(result, default=None, speedup_source="origin"):
-    """Use the same comparison priority and provenance in both report paths.
+def _ratio(value):
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+        return value
+    return None
 
-    Two ratios may be present per shape: "speedup" is the on-machine
-    gems-vs-torch ratio (always computed), "compared_speedup" is the
-    vs-baseline ratio (only when --base-data matched this op/shape/dtype).
-    summary.json reports a single value per shape; speedup_source selects which
-    one is preferred, the other acts as a fallback:
-      - "origin" (default): prefer the on-machine ratio (res["speedup"]), fall
-        back to compared_speedup only when speedup is missing.
-      - "nv_baseline": prefer the vs-baseline ratio (res["compared_speedup"]),
-        fall back to the on-machine ratio when compared_speedup is missing.
-    "speedup_source" records the source actually used after fallback, so each
-    shape says where its number came from.
-    """
-    measured = result.get("speedup", default)
-    compared = result.get("compared_speedup")
-    used: str | None
-    if speedup_source == "nv_baseline":
-        if compared is not None:
+
+def _case_record(result, *, speedup_source):
+    """Keep a publisher's formal comparison; source preference is for legacy rows."""
+    measured = _ratio(result.get("speedup"))
+    compared = _ratio(result.get("compared_speedup"))
+    if "formal_status" in result:
+        formal = _ratio(result.get("formal_speedup")) if result["formal_status"] == "passed" else None
+        speedup, used = formal, result.get("formal_source")
+        if speedup is None and compared is not None:
             speedup, used = compared, "nv_baseline"
-        else:
-            speedup, used = measured, "origin"
+    elif compared is not None and (speedup_source == "nv_baseline" or measured is None):
+        speedup, used = compared, "nv_baseline"
     else:
-        if measured is not None:
-            speedup, used = measured, "origin"
-        else:
-            speedup, used = compared, "nv_baseline"
-    # Latency-only records (no reference on this machine) carry speedup=None;
-    # keep the None and leave the source unknown rather than counting it.
-    if speedup is None:
-        used = None
+        speedup, used = measured, "origin"
     record = {
-        "base": result.get("latency_base", default),
-        "gems": result.get("latency", default),
+        "base": result.get("latency_base"),
+        "gems": result.get("latency"),
         "speedup": speedup,
-        "speedup_source": used,
+        "speedup_source": used if speedup is not None else None,
     }
-    if compared is not None:
+    if compared is not None or "native_status" in result:
         record["native_speedup"] = measured
     for field in (
         "compared_speedup",
@@ -74,7 +63,48 @@ def _case_record(result, default=None, speedup_source="origin"):
     ):
         if result.get(field) is not None:
             record[field] = result[field]
+    for field in (
+        "case_id", "legacy_case_id", "config", "params",
+        "formal_status", "formal_source", "native_status", "native_reason",
+        "baseline_source", "baseline_version", "native_comparator", "speedup_fallback_reason",
+        "reference_target", "reference_gap", "timing_protocol", "candidate_source",
+        "measurement_scope", "kernel_dispatch",
+    ):
+        if field in result:
+            record[field] = result[field]
+    if "case_id" in record and "shape_detail" in result:
+        record["shape_detail"] = result["shape_detail"]
+    if "formal_status" in result:
+        record["formal_speedup"] = formal
+        record["display_speedup"] = speedup
     return record
+
+
+def _summarize(details, rows):
+    ratios = [row["speedup"] for row in rows if row["speedup"] is not None]
+    summary = {
+        "result": "OK" if rows else "Unknown",
+        "details": details,
+        "sample_count": len(rows),
+        "speedup_count": len(ratios),
+        "speedup": fmean(ratios) if ratios else None,
+    }
+    formal_rows = [row for row in rows if "formal_status" in row]
+    if formal_rows:
+        formal = [row["formal_speedup"] for row in formal_rows if row["formal_speedup"] is not None]
+        mean = fmean(formal) if formal else None
+        summary.update(
+            speedup=mean,
+            formal_speedup=mean,
+            formal_speedup_count=len(formal),
+            formal_status_counts=dict(Counter(row["formal_status"] for row in formal_rows)),
+            native_status_counts=dict(Counter(row["native_status"] for row in formal_rows
+                                              if "native_status" in row)),
+            display_speedup=fmean(ratios) if ratios else None,
+            external_fallback_count=sum(row["formal_speedup"] is None and
+                                        row["speedup_source"] == "nv_baseline" for row in formal_rows),
+        )
+    return summary
 
 
 def parse_perf_data(op, result_file, speedup_source="origin"):
@@ -100,86 +130,37 @@ def parse_perf_data(op, result_file, speedup_source="origin"):
             "test_case": data.get("test_case", "Unknown"),
         }
 
-    bench_res: dict[str, dict[str, Any]] = {}
-    records = data.get("details", [])
-    if not any(item.get("native_baseline_skip_reason") for item in records):
-        for item in records:
-            dtype = DTYPE_MAP.get(item["dtype"], item["dtype"])
-            details: dict[str, dict[str, Any]] = {}
-            total = 0.0
-            count = 0
-            for res in item.get("result", []):
-                shape = str(res.get("shape_detail", "Unknown")).replace(" ", "")
-                details.setdefault(shape, {})
-                record = _case_record(res, default=0.0, speedup_source=speedup_source)
-                details[shape].update(record)
-                speedup = record["speedup"]
-                count += 1
-                total += speedup
-
-            if details:
-                bench_res[dtype] = {
-                    "result": "OK",
-                    "details": details,
-                    "speedup": total / count,
-                }
-            else:
-                bench_res[dtype] = {
-                    "result": "Unknown",
-                    "details": {},
-                    "speedup": 0,
-                }
-
-        return {
-            "status": result.title(),
-            "data": bench_res,
-            "test_case": data.get("test_case", "Unknown"),
-        }
-
+    by_dtype = {}
+    case_ids = set()
     native_baseline_skip_reasons: list[str] = []
-    speedup_totals: dict[str, float] = {}
-    speedup_counts: dict[str, int] = {}
-
-    for item in records:
+    for item in data.get("details", []):
         dtype = DTYPE_MAP.get(item["dtype"], item["dtype"])
         skip_reason = item.get("native_baseline_skip_reason")
         if skip_reason and skip_reason not in native_baseline_skip_reasons:
             native_baseline_skip_reasons.append(skip_reason)
-        dtype_result = bench_res.setdefault(
-            dtype,
-            {
-                "result": "Unknown",
-                "details": {},
-                "speedup": None,
-            },
-        )
-        details = dtype_result["details"]
+        details, rows = by_dtype.setdefault(dtype, ({}, []))
         for res in item.get("result", []):
             shape = str(res.get("shape_detail", "Unknown")).replace(" ", "")
-            details.setdefault(shape, {})
+            case_id = res.get("case_id")
+            if case_id is not None:
+                if not isinstance(case_id, str) or not case_id.strip():
+                    return {"status": "Error", "reason": f"Invalid performance case ID for {op}"}
+                if case_id in case_ids:
+                    return {"status": "Error", "reason": f"Duplicate performance case ID {case_id} for {op}"}
+                case_ids.add(case_id)
+            key = shape if case_id is None else case_id
+            if key in details and (case_id is not None or "case_id" in details[key]):
+                return {"status": "Error", "reason": f"Case ID and shape key collide: {key} for {op}"}
             record = _case_record(res, speedup_source=speedup_source)
-            details[shape].update(record)
-            speedup = record["speedup"]
-            if isinstance(speedup, (int, float)):
-                speedup_counts[dtype] = speedup_counts.get(dtype, 0) + 1
-                speedup_totals[dtype] = speedup_totals.get(dtype, 0.0) + speedup
-
-        if details:
-            dtype_result["result"] = "OK"
-
-    for dtype, dtype_result in bench_res.items():
-        count = speedup_counts.get(dtype, 0)
-        dtype_result["speedup"] = (
-            speedup_totals.get(dtype, 0.0) / count if count else None
-        )
+            details[key] = record
+            rows.append(record)
 
     parsed_result = {
         "status": result.title(),
-        "data": bench_res,
+        "data": {dtype: _summarize(details, rows) for dtype, (details, rows) in by_dtype.items()},
         "test_case": data.get("test_case", "Unknown"),
     }
-    # Entering this parser branch requires at least one truthy skip reason.
-    if native_baseline_skip_reasons:  # pragma: no branch
+    if native_baseline_skip_reasons:
         parsed_result["native_baseline_skip_reason"] = "; ".join(
             native_baseline_skip_reasons
         )

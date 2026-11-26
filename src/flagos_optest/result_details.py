@@ -155,7 +155,11 @@ def compact_performance_result(result, *, speedup_source):
                 details = {}
             dtype_result["base"] = _mean_metric(details, "base")
             dtype_result["gems"] = _mean_metric(details, "gems")
-            dtype_result["shape_count"] = len(details)
+            dtype_result["shape_count"] = len({
+                json.dumps(record.get("shape_detail", key), sort_keys=True)
+                if isinstance(record, dict) and "case_id" in record else json.dumps(key)
+                for key, record in details.items()
+            })
     result["speedup_source"] = speedup_source
     result["details_mode"] = DETAILS_MODE_EXTERNAL
     return result

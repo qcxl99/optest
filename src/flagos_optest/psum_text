@@ -62,6 +62,29 @@ def _format_metric_change(
     return change
 
 
+def _case_label(key, row, after=None):
+    if "case_id" not in row:
+        return f"`{key}`"
+    label = f"`{row.get('shape_detail', key)}` (`{key}`)"
+
+    def status(record):
+        state = record.get("formal_status", "unknown")
+        if record.get("formal_speedup") is None and record.get("display_speedup") is not None:
+            state += "; external fallback"
+        return state
+
+    if "formal_status" in row:
+        label += f" — formal: {status(row)}"
+        if after is not None:
+            label += f" → {status(after)}"
+    return label
+
+
+def _formal_note(dtype_result):
+    counts = dtype_result.get("formal_status_counts", {})
+    return " (" + ", ".join(f"{key}={value}" for key, value in sorted(counts.items())) + ")" if counts else ""
+
+
 def load_data(data_path):
     try:
         with data_path.open("r") as f:
@@ -335,7 +358,13 @@ def parse_single_performance():
         op_data1.get("native_baseline_skip_reason")
         or op_data2.get("native_baseline_skip_reason")
     )
-    if not has_native_skip:
+    nullable = any(
+        "formal_status_counts" in dtype or dtype.get("speedup") is None
+        or any(row.get(field) is None for row in dtype.get("details", {}).values()
+               for field in ("speedup", "base", "gems") if field in row)
+        for data in (perf_data1, perf_data2) for dtype in data.values()
+    )
+    if not (has_native_skip or nullable):
         for dtype, ddata1 in perf_data1.items():
             ddata2 = perf_data2.get(dtype, {})
             speedup1 = ddata1.get("speedup", 0)
@@ -373,10 +402,10 @@ def parse_single_performance():
                         f"| | {spd_str} |"
                         f" {b1:.3f} -> {b2:.3f} |"
                         f" {g1:.3f} -> {g2:.3f} |"
-                        f" `{shp}` |"
+                        f" {_case_label(shp, res1, res2)} |"
                     )
                 else:
-                    line = f"| | {s1:6.3f} | {b1:6.3f} | {g1:6.3f} | `{shp}` |"
+                    line = f"| | {s1:6.3f} | {b1:6.3f} | {g1:6.3f} | {_case_label(shp, res1)} |"
 
                 lines.append(line)
 
@@ -389,7 +418,7 @@ def parse_single_performance():
                     b2 = res2.get("base", 0)
                     g2 = res2.get("gems", 0)
                     line = (
-                        f"| | 0 -> {s2:.3f} | 0 -> {b2:.3f} | 0 -> {g2:.3f} | `{shp}` |"
+                        f"| | 0 -> {s2:.3f} | 0 -> {b2:.3f} | 0 -> {g2:.3f} | {_case_label(shp, res2)} |"
                     )
                     lines.append(line)
 
@@ -409,7 +438,7 @@ def parse_single_performance():
                     b2 = res2.get("base", 0)
                     g2 = res2.get("gems", 0)
                     line = (
-                        f"| | 0 -> {s2:.3f} | 0 -> {b2:.3f} | 0 -> {g2:.3f} | `{shp}` |"
+                        f"| | 0 -> {s2:.3f} | 0 -> {b2:.3f} | 0 -> {g2:.3f} | {_case_label(shp, res2)} |"
                     )
                     lines.append(line)
 
@@ -430,7 +459,7 @@ def parse_single_performance():
 
             line = f"| {dtype} | {spd_str} | - | - | - |"
         else:
-            line = f"| {dtype} | **{_format_metric(speedup1)}** | - | - | - |"
+            line = f"| {dtype}{_formal_note(ddata1)} | **{_format_metric(speedup1)}** | - | - | - |"
         lines.append(line)
 
         for shp, res1 in ddata1.get("details", {}).items():
@@ -450,12 +479,12 @@ def parse_single_performance():
                     f"| | {spd_str} |"
                     f" {_format_metric_change(b1, b2)} |"
                     f" {_format_metric_change(g1, g2)} |"
-                    f" `{shp}` |"
+                    f" {_case_label(shp, res1, res2)} |"
                 )
             else:
                 line = (
                     f"| | {_format_metric(s1):>6} | {_format_metric(b1):>6} |"
-                    f" {_format_metric(g1):>6} | `{shp}` |"
+                    f" {_format_metric(g1):>6} | {_case_label(shp, res1)} |"
                 )
 
             lines.append(line)
@@ -472,7 +501,7 @@ def parse_single_performance():
                     f"| | {_format_metric_change(missing_metric1, s2, compact_before=True)} |"
                     f" {_format_metric_change(missing_metric1, b2, compact_before=True)} |"
                     f" {_format_metric_change(missing_metric1, g2, compact_before=True)} |"
-                    f" `{shp}` |"
+                    f" {_case_label(shp, res2)} |"
                 )
                 lines.append(line)
 
@@ -500,7 +529,7 @@ def parse_single_performance():
                     f"| | {_format_metric_change(missing_metric1, s2, compact_before=True)} |"
                     f" {_format_metric_change(missing_metric1, b2, compact_before=True)} |"
                     f" {_format_metric_change(missing_metric1, g2, compact_before=True)} |"
-                    f" `{shp}` |"
+                    f" {_case_label(shp, res2)} |"
                 )
                 lines.append(line)
 
