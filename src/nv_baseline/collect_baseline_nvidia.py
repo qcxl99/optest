@@ -5,6 +5,7 @@ import csv
 import importlib
 import io
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -141,7 +142,7 @@ torch.cuda.synchronize()
 """
 
 
-def _parse_ncu_csv(csv_text, wanted):
+def _parse_ncu_csv(csv_text, wanted, *, missing=0.0, duration_us=False):
     rows = [r for r in csv.reader(io.StringIO(csv_text)) if r]
     if not rows:
         return {}
@@ -157,8 +158,14 @@ def _parse_ncu_csv(csv_text, wanted):
         if not unit_name:
             for m, idx in col.items():
                 unit = unit_row[idx].strip() if idx < len(unit_row) else ""
-                mult[m] = _BYTE_UNIT_MULT.get(unit, 1.0)
+                if duration_us and m == DURATION:
+                    mult[m] = {"nsecond": 1e-3, "usecond": 1.0, "msecond": 1e3,
+                               "second": 1e6}.get(unit)
+                else:
+                    mult[m] = _BYTE_UNIT_MULT.get(unit, 1.0)
             data_start = 2
+    if duration_us and data_start == 1:
+        mult[DURATION] = None
 
     out = {m: [] for m in col}
     names = []
@@ -172,17 +179,46 @@ def _parse_ncu_csv(csv_text, wanted):
             name = ""
         # Non-numeric cells count as 0 to keep each metric aligned with kernel rows.
         for m, idx in col.items():
-            val = 0.0
-            if idx < len(row):
+            val = missing
+            if idx < len(row) and mult[m] is not None:
                 cell = row[idx].replace(",", "").strip()
                 try:
                     val = float(cell) * mult[m]
                 except ValueError:
-                    val = 0.0
+                    val = missing
             out[m].append(val)
         names.append(name)
     out[KERNEL_NAME_COL] = names
     return out
+
+
+def _resource_profile(agg, working_set_bytes, l2_bytes, ncu_repeats, report_path):
+    """Opt-in, auditable provenance; no dtype inference or missing-as-zero."""
+    names = agg.get(KERNEL_NAME_COL, [])
+    fp32, fp16 = tuple(FLOP_CUDA_CORE)[:3], tuple(FLOP_CUDA_CORE)[3:]
+    metrics = (DURATION, MEMORY_BYTES, *UTIL.values(), *fp32, *fp16)
+    profile = {
+        "source": "ncu", "cache_control": "all", "working_set_bytes": working_set_bytes,
+        "working_set_source": "distinct recipe buffers and logical tensor extents",
+        "reference_l2_bytes": l2_bytes, "report": Path(report_path).name,
+        "repetitions": ncu_repeats, "metrics": list(metrics),
+    }
+    result = {"resource_profile": profile, "resource_precision": None}
+    if ncu_repeats != 1 or len(names) != 1:
+        profile["exclusion"] = "NCU did not capture one kernel for a single invocation"
+        return result
+    if any(len(agg.get(metric, ())) != len(names) or
+           any(value is None or not math.isfinite(value) or value < 0 for value in agg[metric])
+           for metric in metrics):
+        profile["exclusion"] = "NCU resource counters or duration units missing or invalid"
+        return result
+    counts = {kind: sum(FLOP_CUDA_CORE[metric] * sum(agg[metric]) for metric in fields)
+              for kind, fields in (("fp32", fp32), ("fp16", fp16))}
+    profile.update(kernel_duration_us=sum(agg[DURATION]), dram_bytes=sum(agg[MEMORY_BYTES]),
+                   cuda_flops=counts, precision_source="NCU predicated SASS FP instruction counters")
+    if counts["fp32"] > 0 and counts["fp16"] == 0 and all(value == 0 for value in agg[UTIL["tensor_core"]]):
+        result["resource_precision"] = "fp32"
+    return result
 
 
 def _build_per_kernel(agg, tensor_metric):
@@ -223,7 +259,8 @@ def _build_per_kernel(agg, tensor_metric):
 
 
 def profile_with_ncu(
-    op_name, profile_script, shape, dtype_str, report_dir=None, ncu_repeats=1
+    op_name, profile_script, shape, dtype_str, report_dir=None, ncu_repeats=1,
+    resource_scope=None,
 ):
     tensor_metric = FLOP_TENSOR_CORE.get(dtype_str)
     metrics = list(FLOP_CUDA_CORE) + [MEMORY_BYTES, *UTIL.values(), DURATION]
@@ -272,6 +309,7 @@ torch.cuda.nvtx.range_pop()"""
     try:
         export_cmd = [
             "ncu",
+            *(["--cache-control", "all"] if resource_scope is not None else []),
             "--metrics",
             ",".join(metrics),
             "--nvtx",
@@ -318,6 +356,7 @@ torch.cuda.nvtx.range_pop()"""
                     dtype_str,
                     report_dir,
                     ncu_repeats=100,
+                    resource_scope=resource_scope,
                 )
             return _empty_result()
         report_path = str(candidates[0])
@@ -375,9 +414,13 @@ torch.cuda.nvtx.range_pop()"""
         if len(per_kernel) == 0 and ncu_repeats == 1:
             print("  → NCU captured no kernels, retrying with 100 repetitions")
             return profile_with_ncu(
-                op_name, profile_script, shape, dtype_str, report_dir, ncu_repeats=100
+                op_name, profile_script, shape, dtype_str, report_dir, ncu_repeats=100,
+                resource_scope=resource_scope,
             )
 
+        if resource_scope is not None:
+            strict = _parse_ncu_csv(imp.stdout, metrics, missing=None, duration_us=True)
+            result.update(_resource_profile(strict, *resource_scope, ncu_repeats, report_path))
         return result
     finally:
         try:
@@ -706,7 +749,8 @@ def _collect_one_op_ops(
         return None
 
     shapes = {}
-    entry = {"native_api": f"ops.{mod_name}", "shapes": shapes}
+    resource_descriptor = getattr(op_module, "resource_descriptor", None)
+    entry = {"native_api": getattr(op_module, "NATIVE_API", f"ops.{mod_name}"), "shapes": shapes}
     if label:
         # label first: pin the framework version this operator was collected
         # against, for incremental re-collection.
@@ -724,6 +768,8 @@ def _collect_one_op_ops(
                 if hasattr(op_module, "config")
                 else None
             )
+            if resource_descriptor and cfg is None:
+                continue
             reason_fn = getattr(op_module, "unsupported_reason", None)
             reason = reason_fn(binding, dtype) if reason_fn else None
             if reason:
@@ -735,6 +781,12 @@ def _collect_one_op_ops(
                 _flush_results(results, output_path)
                 continue
             args, kwargs = op_module.build_inputs(binding, dtype, "cuda")
+            profile_options, native_metadata = {}, {}
+            if resource_descriptor:
+                working_set, native_metadata = resource_descriptor(*args, **kwargs)
+                props = torch.cuda.get_device_properties(torch.cuda.current_device())
+                l2 = getattr(props, "L2_cache_size", None) or getattr(props, "l2_cache_size", None)
+                profile_options["resource_scope"] = (working_set, l2)
             samples = []
             latency_ms = _measure_latency(
                 op_module, op, args, kwargs, raw_samples=samples
@@ -749,11 +801,15 @@ def _collect_one_op_ops(
             script = _build_profile_script_ops(
                 module_dir, mod_name, binding, dtype_str, warmup=3
             )
-            ncu = profile_with_ncu(
-                op_name, script, shape, dtype_str, report_dir=report_dir
-            )
+            ncu = profile_with_ncu(op_name, script, shape, dtype_str, report_dir=report_dir,
+                                   **profile_options)
             # Optional config(binding, dtype) describing real input/output shapes.
             per_dtype[dtype_str] = _finalize_record(latency_ms, ncu, config=cfg)
+            if native_metadata:
+                per_dtype[dtype_str].update(native_metadata)
+                per_dtype[dtype_str].setdefault("resource_profile", {
+                    "source": "ncu", "exclusion": "NCU resource profile unavailable",
+                })
             per_dtype[dtype_str]["timing_protocol"] = (
                 "no-graph-device-event-reset-outside-5warmup-25sample-median"
                 if op_module.IS_INPLACE

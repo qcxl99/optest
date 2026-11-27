@@ -67,6 +67,7 @@ on:
           - FlagGems-sglang
           - FlagGems
           - FlagTrain
+          - FlagCV
       ref:
         description: 'Target repository ref. Empty = the repo default branch.'
         required: false
@@ -126,11 +127,16 @@ jobs:
                   f"(known: {', '.join(repos)})"
               )
           rc = repos[repo]
+          if rc.get('portable_entry'):
+              raise SystemExit(
+                  f"{repo} requires an OpenCV CUDA SDK/bridge environment; no verified CI image is registered. "
+                  f"Use: python {rc['portable_entry']} {repo} /path/to/{repo} --check"
+              )
           image = rc.get('image', '').strip()
           output = rc.get('output', '').strip()
           if not image or not output:
               raise SystemExit(f"repo '{repo}' must set both 'image' and 'output'")
-          org = cfg.get('org', 'flagos-ai')
+          org = rc.get('org', cfg.get('org', 'flagos-ai'))
           # Optional vllm version override (FlagGems-vllm only). YAML may parse an
           # unquoted value as a number, so coerce to str before stripping.
           vllm_version = str(rc.get('vllm_version', '') or '').strip()

@@ -47,9 +47,13 @@ def fixture_timing(config, op_name, candidate, args, row):
     if state != 'missing':
         external.update(compared_speedup=9.0, base_raw_speedup=3.0,
                         base_scaling_factor=3.0, base_data_source='fixture.json',
-                        base_miss_reason=None)
+                        base_miss_reason=None, normalization={
+                            'basis': 'dual_profile' if state == 'failed' else 'nvidia_reference',
+                            'resource': 'cuda', 'precision': 'fp32', 'reference_chip': 'H800',
+                            'factor_source': 'hardware_specs.json', 'target_factor': 3.0,
+                        })
     return dict(latency=1.0, latency_base=ratio, speedup=ratio,
-                native_status=native, native_reason=reason, **external,
+                native_status=native, native_reason=reason, device_identity={'chip': 'BW1000'}, **external,
                 **comparison(native, reason, ratio, external))
 
 benchmark._time_case = fixture_timing
@@ -136,6 +140,11 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     assert dtype["formal_speedup_count"] == 1 and dtype["formal_speedup"] == dtype["speedup"] == 2.0
     assert dtype["display_speedup"] == 5.5
     assert dtype["external_fallback_count"] == 1
+    assert dtype["device_chip_counts"] == {"BW1000": 3}
+    assert dtype["normalization_counts"] == {
+        "nvidia_reference": {"equivalent": 1, "raw_only": 0},
+        "dual_profile": {"equivalent": 1, "raw_only": 0},
+    }
     assert compact["details_mode"] == "external"
     (output / "summary.json").write_text(json.dumps({"result": {"flip": {"performance": compact}}}))
     tool = Path(run_tests.__file__).with_name("psum_text")
@@ -144,12 +153,15 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     assert "formal: failed; external fallback" in rendered
     assert "formal: missing" in rendered and "N/A" in rendered
     assert "failed=1, missing=1, passed=1" in rendered
+    assert "NVIDIA reference cuda/fp32" in rendered and "dual profile cuda/fp32" in rendered
     assert hydrate_operator_details(output, "flip", {"performance": compact}) == []
     [dtype] = compact["data"].values()
     assert len(dtype["details"]) == 3
     [failed] = [record for record in dtype["details"].values()
                 if record["formal_status"] == "failed"]
     assert failed["speedup"] == 9.0 and failed["formal_speedup"] is None
+    assert failed["normalization"]["factor_source"] == "hardware_specs.json"
+    assert failed["device_identity"] == {"chip": "BW1000"}
 
 
 def test_duplicate_id_across_dtype_groups_is_an_error(tmp_path, flagcv_report):

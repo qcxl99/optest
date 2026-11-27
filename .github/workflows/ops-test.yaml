@@ -46,6 +46,7 @@ on:
           - FlagGems-sglang
           - FlagTrain
           - FlagAttention
+          - FlagCV
       ref:
         description: 'Target repository ref. Empty = configured default branch.'
         required: false
@@ -136,7 +137,7 @@ jobs:
                   f"(known: {', '.join(main['repos'])})"
               )
           rc = main['repos'][repo]
-          org = main['org']
+          org = rc.get('org', main['org'])
           # The repo key IS both the checkout target name and the upload label.
           target_repo = f"{org}/{repo}"
           library_name = repo
@@ -195,6 +196,7 @@ jobs:
                   backend['container_image'] = images[name]
 
               backend['base_data'] = base_data
+              backend['base_data_optional'] = rc.get('base_data_optional', False)
               backend['ops_test_timeout'] = repo_timeout
               backend['op_cmd_timeout'] = op_cmd_timeout
 
@@ -333,6 +335,8 @@ jobs:
               # the cache live on different filesystems, so uv must copy instead
               # of hardlink.
               cache_env = dict(backend.get('test_env') or {})
+              if repo == 'FlagCV':
+                  cache_env.update(FLAGCV_OPTEST='1', OPTEST_TARGET_CHIP=name)
               vendor_key = str(backend.get('vendor', '')).strip().lower()
               cache_base = str(backend.get('output_base_dir', '')).rstrip('/')
               if cache_base and vendor_key:
@@ -1177,7 +1181,9 @@ jobs:
           # GITHUB_WORKSPACE to reach optest's copy. Empty = not passed.
           BASE_DATA="${{ matrix.base_data }}"
           BASE_DATA_ARG=""
-          if [ -n "${BASE_DATA}" ]; then
+          if [ -n "${BASE_DATA}" ] && [ "${{ matrix.base_data_optional }}" = true ] && [ ! -f "${GITHUB_WORKSPACE}/${BASE_DATA}" ]; then
+            echo "[Run ops tests] Optional baseline not published: ${BASE_DATA}; running without external comparisons."
+          elif [ -n "${BASE_DATA}" ]; then
             BASE_DATA_ARG="--base-data ${GITHUB_WORKSPACE}/${BASE_DATA}"
           fi
           echo "[Run ops tests] Operator arguments: ${OP_ARGS}"

@@ -269,10 +269,13 @@ def test_probe_gems_success_and_failures(monkeypatch):
         __version__="2", vendor_name="nvidia", device="H800"
     )
 
+    monkeypatch.delenv("FLAGCV_OPTEST", raising=False)
+
     def importer(name):
-        if name == run_tests._KNOWN_LIBS[0][0]:
+        assert name != "flagcv"
+        if name == "flaggems_vllm":
             return primary
-        if name == run_tests._KNOWN_LIBS[1][0]:
+        if name == "flaggems_sglang":
             return fallback
         raise ModuleNotFoundError(name=name)
 

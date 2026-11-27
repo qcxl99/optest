@@ -46,6 +46,14 @@ org: flagos-ai
 default_repo: FlagGems-vllm
 
 repos:
+  FlagCV:
+    org: qcxl99
+    default_branch: delivery/six-operators-standards
+    output: op_flagcv_perf_baseline.json
+    portable_entry: src/nv_baseline/collect_registered.py
+    ops_dir: baseline
+    reference_chip: H800
+
   FlagGems-vllm:
     image: harbor.baai.ac.cn/flaggems/nv_baseline/flaggems-vllm-nv-baseline-ncu-2026.3.1:0.24.0
     output: op_vllm_perf_baseline.json

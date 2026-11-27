@@ -370,6 +370,7 @@ class ProbeGemsImportTest(unittest.TestCase):
             raise ModuleNotFoundError(f"No module named '{name}'", name=name)
 
         with (
+            mock.patch.dict(run_tests.os.environ, {"FLAGCV_OPTEST": "1"}),
             mock.patch.object(
                 run_tests.importlib, "import_module", side_effect=import_module
             ) as importer,

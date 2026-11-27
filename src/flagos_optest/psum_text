@@ -71,6 +71,15 @@ def _case_label(key, row, after=None):
         state = record.get("formal_status", "unknown")
         if record.get("formal_speedup") is None and record.get("display_speedup") is not None:
             state += "; external fallback"
+        profile = record.get("normalization") or {}
+        if profile.get("basis"):
+            basis = {"nvidia_reference": "NVIDIA reference", "dual_profile": "dual profile"}
+            mode = basis.get(profile["basis"], profile["basis"])
+            provenance = "/".join(value for value in (profile.get("resource"), profile.get("precision")) if value)
+            reason = record.get("base_miss_reason")
+            state += f"; {mode}" + (f" {provenance}" if provenance else "")
+            if reason:
+                state += f" (raw only: {reason})"
         return state
 
     if "formal_status" in row:
@@ -82,7 +91,10 @@ def _case_label(key, row, after=None):
 
 def _formal_note(dtype_result):
     counts = dtype_result.get("formal_status_counts", {})
-    return " (" + ", ".join(f"{key}={value}" for key, value in sorted(counts.items())) + ")" if counts else ""
+    parts = [f"{key}={value}" for key, value in sorted(counts.items())]
+    for basis, totals in dtype_result.get("normalization_counts", {}).items():
+        parts.append(f"{basis}: equivalent={totals['equivalent']}, raw_only={totals['raw_only']}")
+    return " (" + ", ".join(parts) + ")" if parts else ""
 
 
 def load_data(data_path):

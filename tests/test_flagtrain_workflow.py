@@ -162,7 +162,7 @@ class FlagTrainWorkflowTest(unittest.TestCase):
             [
                 repo_name
                 for repo_name, repo_config in self.repos["repos"].items()
-                if repo_config["backends"]["MLU590-M9DE"]["enabled"]
+                if repo_config["backends"].get("MLU590-M9DE", {}).get("enabled", False)
             ],
             ["FlagGems"],
         )

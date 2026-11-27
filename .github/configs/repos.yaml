@@ -82,6 +82,14 @@ defaults:
       no_deps: true
 
 repos:
+  FlagCV:
+    org: qcxl99
+    default_branch: delivery/six-operators-standards
+    base_data: data/op_flagcv_perf_baseline.json
+    base_data_optional: true
+    backends:
+      BW1000: {enabled: true}
+
   # =========================================================================
   FlagGems:
     # Branch used when the `branch` workflow input is empty.

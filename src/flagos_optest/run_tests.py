@@ -176,6 +176,7 @@ else:
 # library (e.g. flaggems_vllm) that one wins for internal vendor/device resolution, while
 # flag_gems is still recorded and shown. All detected libraries are reported.
 _KNOWN_LIBS = [
+    ("flagcv", "FlagCV"),
     ("flaggems_vllm", "FlagGems-vllm"),
     ("flaggems_sglang", "FlagGems-sglang"),
     ("flag_attn", "FlagAttention"),
@@ -661,6 +662,8 @@ def _probe_gems():
     """
     found = []  # list of (import_name, info, module) in priority order
     for mod_name, lib_name in _KNOWN_LIBS:
+        if mod_name == "flagcv" and os.environ.get("FLAGCV_OPTEST") != "1":
+            continue
         try:
             mod = importlib.import_module(mod_name)
         except ModuleNotFoundError as e:
@@ -694,6 +697,8 @@ def _probe_gems():
             info["device"] = mod.device
         except Exception:
             info["device"] = None
+        if mod_name == "flagcv" and os.environ.get("OPTEST_TARGET_CHIP"):
+            info["scheduled_chip"] = os.environ["OPTEST_TARGET_CHIP"]
 
         ENV_INFO[mod_name] = info
         found.append((mod_name, info, mod))

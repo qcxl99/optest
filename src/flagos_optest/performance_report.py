@@ -68,7 +68,7 @@ def _case_record(result, *, speedup_source):
         "formal_status", "formal_source", "native_status", "native_reason",
         "baseline_source", "baseline_version", "native_comparator", "speedup_fallback_reason",
         "reference_target", "reference_gap", "timing_protocol", "candidate_source",
-        "measurement_scope", "kernel_dispatch",
+        "measurement_scope", "kernel_dispatch", "device_identity", "normalization",
     ):
         if field in result:
             record[field] = result[field]
@@ -104,6 +104,18 @@ def _summarize(details, rows):
             external_fallback_count=sum(row["formal_speedup"] is None and
                                         row["speedup_source"] == "nv_baseline" for row in formal_rows),
         )
+    normalization_rows = [row for row in rows if isinstance(row.get("normalization"), dict)]
+    if normalization_rows:
+        summary["normalization_counts"] = {
+            basis: {"equivalent": sum(row.get("compared_speedup") is not None for row in group),
+                    "raw_only": sum(row.get("compared_speedup") is None for row in group)}
+            for basis in ("nvidia_reference", "dual_profile")
+            if (group := [row for row in normalization_rows if row["normalization"].get("basis") == basis])
+        }
+    identities = [row["device_identity"] for row in rows if isinstance(row.get("device_identity"), dict)]
+    if identities:
+        summary["device_chip_counts"] = dict(Counter(identity.get("chip") or "unverified"
+                                                    for identity in identities))
     return summary
 
 
