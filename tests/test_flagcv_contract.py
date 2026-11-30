@@ -164,12 +164,82 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     assert failed["device_identity"] == {"chip": "BW1000"}
 
 
-def test_duplicate_id_across_dtype_groups_is_an_error(tmp_path, flagcv_report):
-    [group] = flagcv_report["flip"]["details"]
-    [row] = select_rows(flagcv_report, {"passed"})
-    flagcv_report["flip"]["details"].append({**group, "dtype": "torch.uint8"})
-    parsed = parse_perf_data("flip", write_report(tmp_path, flagcv_report))
-    assert parsed["status"] == "Error" and row["case_id"] in parsed["reason"]
+def test_duplicate_id_across_dtype_groups_is_an_error(tmp_path):
+    row = {"case_id": "shared", "shape_detail": [2, 3], "latency": 1.0}
+    report = {"add": {"result": "passed", "details": [
+        {"dtype": "torch.float32", "result": [row]},
+        {"dtype": "torch.uint8", "result": [row]},
+    ]}}
+    parsed = parse_perf_data("add", write_report(tmp_path, report))
+    assert parsed == {
+        "status": "Error",
+        "reason": "Duplicate performance case ID shared for add",
+    }
+
+
+def test_formal_summary_without_a_producer_checkout(tmp_path):
+    rows = [
+        {
+            "case_id": "native",
+            "formal_status": "passed",
+            "formal_source": "origin",
+            "formal_speedup": 2.0,
+            "native_status": "passed",
+            "device_identity": {"chip": "BW1000"},
+            "normalization": {"basis": "nvidia_reference"},
+        },
+        {
+            "case_id": "fallback",
+            "formal_status": "failed",
+            "formal_source": "origin",
+            "native_status": "failed",
+            "compared_speedup": 7.0,
+            "device_identity": {"chip": "BW1000"},
+            "normalization": {"basis": "dual_profile"},
+        },
+        {
+            "case_id": "missing",
+            "formal_status": "missing",
+            "device_identity": {},
+        },
+    ]
+    report = {"add": {"result": "passed", "details": [
+        {"dtype": "torch.float32", "result": rows},
+    ]}}
+    parsed = parse_perf_data("add", write_report(tmp_path, report))
+    [summary] = parsed["data"].values()
+    assert summary["formal_speedup"] == summary["speedup"] == 2.0
+    assert summary["external_fallback_count"] == 1
+    assert summary["normalization_counts"] == {
+        "nvidia_reference": {"equivalent": 0, "raw_only": 1},
+        "dual_profile": {"equivalent": 1, "raw_only": 0},
+    }
+    assert summary["device_chip_counts"] == {"BW1000": 2, "unverified": 1}
+    fallback = summary["details"]["fallback"]
+    assert fallback["formal_status"] == "failed" and fallback["formal_speedup"] is None
+    assert fallback["display_speedup"] == 7.0
+    assert summary["details"]["missing"]["display_speedup"] is None
+
+
+@pytest.mark.parametrize("case_id", ["", " ", 123])
+def test_invalid_case_id_is_an_error(tmp_path, case_id):
+    report = {"add": {"result": "passed", "details": [{
+        "dtype": "torch.float32", "result": [{"case_id": case_id, "shape_detail": [2, 3]}],
+    }]}}
+    parsed = parse_perf_data("add", write_report(tmp_path, report))
+    assert parsed == {"status": "Error", "reason": "Invalid performance case ID for add"}
+
+
+@pytest.mark.parametrize("legacy_first", [True, False])
+def test_case_id_cannot_collide_with_legacy_shape(tmp_path, legacy_first):
+    legacy = {"shape_detail": [2, 3], "latency": 1.0}
+    modern = {"case_id": "[2,3]", "shape_detail": [3, 4], "latency": 2.0}
+    rows = [legacy, modern] if legacy_first else [modern, legacy]
+    report = {"add": {"result": "passed", "details": [{
+        "dtype": "torch.float32", "result": rows,
+    }]}}
+    parsed = parse_perf_data("add", write_report(tmp_path, report))
+    assert parsed == {"status": "Error", "reason": "Case ID and shape key collide: [2,3] for add"}
 
 
 def test_legacy_shape_report(tmp_path):

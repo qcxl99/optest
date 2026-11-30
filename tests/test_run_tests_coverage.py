@@ -325,6 +325,20 @@ def test_probe_gems_success_and_failures(monkeypatch):
             run_tests._probe_gems()
 
 
+def test_probe_flagcv_records_scheduled_chip(monkeypatch):
+    module = types.SimpleNamespace(__version__="1", vendor_name="hygon", device="cuda")
+    monkeypatch.setenv("FLAGCV_OPTEST", "1")
+    monkeypatch.setenv("OPTEST_TARGET_CHIP", "BW1000")
+    monkeypatch.setattr(run_tests, "_KNOWN_LIBS", [("flagcv", "FlagCV")])
+    monkeypatch.setattr(run_tests.importlib, "import_module", lambda _name: module)
+    monkeypatch.setattr(run_tests, "ENV_INFO", {})
+    monkeypatch.setattr(run_tests, "GEMS_ENV", {})
+    monkeypatch.setattr(run_tests, "GEMS_MODULE", None, raising=False)
+    run_tests._probe_gems()
+    assert run_tests.ENV_INFO["flagcv"]["scheduled_chip"] == "BW1000"
+    assert run_tests.GEMS_ENV["scheduled_chip"] == "BW1000"
+
+
 def test_probe_gems_uses_distribution_version(monkeypatch):
     module = types.SimpleNamespace(vendor_name="nvidia", device="H800")
     monkeypatch.setattr(run_tests, "_KNOWN_LIBS", [("flag_train", "FlagTrain")])
