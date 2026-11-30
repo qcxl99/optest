@@ -32,7 +32,10 @@ def test_real_candidate_and_baseline_workflow_resolvers(tmp_path):
     settings = json.loads(chip["test_env"])
     assert chip["name"] == settings["OPTEST_TARGET_CHIP"] == "BW1000"
     assert settings["GEMS_VENDOR"] == "hygon" and settings["FLAGCV_OPTEST"] == "1"
-    assert chip["base_data_optional"] and chip["base_data"] == "data/op_flagcv_perf_baseline.json"
+    assert chip["base_data_optional"]
+    assert chip["base_data"] == "data/op_flagcv_perf_baseline.json"
+    published = json.loads((ROOT / chip["base_data"]).read_text())
+    assert published["_environment"]["reference_chip"] == "H100 80GB HBM3"
     code = resolver("nv_baseline.yaml", "resolve")
     result = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True)
     assert result.returncode != 0
@@ -52,7 +55,10 @@ def test_portable_registration_plan():
     command = plan["command"]
     assert Path(command[1]).name == "collect_baseline_nvidia.py"
     assert Path(command[command.index("--ops-dir") + 1]) == FLAGCV / "baseline"
-    assert command[command.index("--reference-chip") + 1] == "H800"
+    assert command[command.index("--reference-chip") + 1] == "H100 80GB HBM3"
+    assert command[command.index("--output") + 1].endswith(
+        "op_flagcv_perf_baseline.json"
+    )
     alternate = json.loads(subprocess.check_output(
         [sys.executable, str(entry), "FlagCV", str(FLAGCV), "--reference-chip", "H20", "--plan"], cwd=ROOT,
     ))["command"]
