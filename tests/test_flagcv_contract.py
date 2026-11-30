@@ -114,6 +114,8 @@ def test_formal_native_failure_and_fallback(tmp_path, flagcv_report, source):
                     "base_data_source", "base_shape_key", "base_raw_speedup"):
             assert record[key] == row[key]
         assert record["speedup"] == expected_speedup
+        assert record["display_speedup"] == row["display_speedup"]
+        assert record["speedup_source"] == row["speedup_source"]
 
 
 def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_report):
@@ -135,7 +137,7 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     [dtype] = compact["data"].values()
     assert compact["status"] == "Passed"
     assert "details" not in dtype and dtype["shape_count"] == 1
-    assert dtype["sample_count"] == 3 and dtype["speedup_count"] == 2
+    assert dtype["sample_count"] == 3 and dtype["speedup_count"] == 1
     assert dtype["formal_status_counts"] == {"passed": 1, "failed": 1, "missing": 1}
     assert dtype["formal_speedup_count"] == 1 and dtype["formal_speedup"] == dtype["speedup"] == 2.0
     assert dtype["display_speedup"] == 5.5
@@ -209,6 +211,7 @@ def test_formal_summary_without_a_producer_checkout(tmp_path):
     parsed = parse_perf_data("add", write_report(tmp_path, report))
     [summary] = parsed["data"].values()
     assert summary["formal_speedup"] == summary["speedup"] == 2.0
+    assert summary["formal_speedup_count"] == summary["speedup_count"] == 1
     assert summary["external_fallback_count"] == 1
     assert summary["normalization_counts"] == {
         "nvidia_reference": {"equivalent": 0, "raw_only": 1},
@@ -219,6 +222,56 @@ def test_formal_summary_without_a_producer_checkout(tmp_path):
     assert fallback["formal_status"] == "failed" and fallback["formal_speedup"] is None
     assert fallback["display_speedup"] == 7.0
     assert summary["details"]["missing"]["display_speedup"] is None
+
+
+@pytest.mark.parametrize("include_pass", [True, False])
+def test_producer_display_selection(tmp_path, include_pass):
+    rows = [
+        {
+            "case_id": "fallback",
+            "formal_status": "failed",
+            "formal_source": "origin",
+            "formal_speedup": 99.0,
+            "display_speedup": 7.0,
+            "speedup_source": "nv_baseline",
+            "compared_speedup": 9.0,
+            "base_raw_speedup": 3.0,
+        },
+        {
+            "case_id": "no-display",
+            "formal_status": "missing",
+            "formal_source": "nv_baseline",
+            "formal_speedup": None,
+            "display_speedup": None,
+            "speedup_source": None,
+            "compared_speedup": 11.0,
+        },
+    ]
+    if include_pass:
+        rows.append({
+            "case_id": "native",
+            "formal_status": "passed",
+            "formal_source": "origin",
+            "formal_speedup": 2.0,
+            "display_speedup": 2.0,
+            "speedup_source": "origin",
+        })
+    report = {"add": {"result": "passed", "details": [
+        {"dtype": "torch.float32", "result": rows},
+    ]}}
+    parsed = parse_perf_data("add", write_report(tmp_path, report), "nv_baseline")
+    [summary] = parsed["data"].values()
+    assert summary["speedup"] == summary["formal_speedup"] == (2.0 if include_pass else None)
+    assert summary["speedup_count"] == summary["formal_speedup_count"] == int(include_pass)
+    assert summary["display_speedup"] == (4.5 if include_pass else 7.0)
+    assert summary["external_fallback_count"] == 1
+    for row in rows:
+        record = summary["details"][row["case_id"]]
+        for key in ("formal_status", "formal_source", "display_speedup",
+                    "speedup_source", "compared_speedup", "base_raw_speedup"):
+            assert record.get(key) == row.get(key)
+        assert record["formal_speedup"] == (2.0 if row["case_id"] == "native" else None)
+        assert record["speedup"] == row["display_speedup"]
 
 
 @pytest.mark.parametrize("case_id", ["", " ", 123])
@@ -252,4 +305,5 @@ def test_legacy_shape_report(tmp_path):
     for source, expected in [("origin", 1.25), ("nv_baseline", 1.75)]:
         [dtype] = parse_perf_data("flip", report_file, source)["data"].values()
         assert dtype["speedup"] == expected
+        assert dtype["speedup_count"] == 2
         assert set(dtype["details"]) == {"[1,2]", "[2,3]"}

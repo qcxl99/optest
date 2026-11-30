@@ -37,9 +37,14 @@ def _case_record(result, *, speedup_source):
     compared = _ratio(result.get("compared_speedup"))
     if "formal_status" in result:
         formal = _ratio(result.get("formal_speedup")) if result["formal_status"] == "passed" else None
-        speedup, used = formal, result.get("formal_source")
-        if speedup is None and compared is not None:
-            speedup, used = compared, "nv_baseline"
+        if "display_speedup" in result:
+            speedup = _ratio(result["display_speedup"])
+            used = result.get("speedup_source")
+        else:
+            # Older formal reports omitted the publisher's display selection.
+            speedup, used = formal, result.get("formal_source")
+            if speedup is None and compared is not None:
+                speedup, used = compared, "nv_baseline"
     elif compared is not None and (speedup_source == "nv_baseline" or measured is None):
         speedup, used = compared, "nv_baseline"
     else:
@@ -95,6 +100,7 @@ def _summarize(details, rows):
         mean = fmean(formal) if formal else None
         summary.update(
             speedup=mean,
+            speedup_count=len(formal),
             formal_speedup=mean,
             formal_speedup_count=len(formal),
             formal_status_counts=dict(Counter(row["formal_status"] for row in formal_rows)),
