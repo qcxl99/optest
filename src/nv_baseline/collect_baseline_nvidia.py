@@ -159,8 +159,12 @@ def _parse_ncu_csv(csv_text, wanted, *, missing=0.0, duration_us=False):
             for m, idx in col.items():
                 unit = unit_row[idx].strip() if idx < len(unit_row) else ""
                 if duration_us and m == DURATION:
-                    mult[m] = {"nsecond": 1e-3, "usecond": 1.0, "msecond": 1e3,
-                               "second": 1e6}.get(unit)
+                    mult[m] = {
+                        "ns": 1e-3, "nsecond": 1e-3, "us": 1.0, "usecond": 1.0,
+                        "ms": 1e3, "msecond": 1e3, "s": 1e6, "second": 1e6,
+                    }.get(unit)
+                elif duration_us and m == MEMORY_BYTES:
+                    mult[m] = _BYTE_UNIT_MULT.get(unit)
                 else:
                     mult[m] = _BYTE_UNIT_MULT.get(unit, 1.0)
             data_start = 2
@@ -309,14 +313,16 @@ torch.cuda.nvtx.range_pop()"""
     try:
         export_cmd = [
             "ncu",
-            *(["--cache-control", "all"] if resource_scope is not None else []),
+            *(["--cache-control", "all", "--clock-control", "none"]
+              if resource_scope is not None else []),
             "--metrics",
             ",".join(metrics),
             "--nvtx",
             "--nvtx-include",
             "kiro_target/",
-            "--profile-from-start",
-            "off",
+            # The FlagCV recipe gates collection with NVTX and never calls
+            # cudaProfilerStart. Starting disabled would suppress its range.
+            *(["--profile-from-start", "off"] if resource_scope is None else []),
             "--force-overwrite",
             "--export",
             str(report_base),

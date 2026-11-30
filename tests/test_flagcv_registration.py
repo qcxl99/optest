@@ -86,14 +86,22 @@ def test_ncu_csv_evidence_with_real_recipe_and_opt_table(tmp_path, monkeypatch):
     units = ["", "nsecond", "byte", "%", "%", "%", *("inst",) * 6]
     values = ["fixture_kernel", "20000", "99532800", "80", "0", "25", "8294400", "0", "0", "0", "0", "0"]
 
-    def csv_data(cells):
-        return "\n".join(",".join(line) for line in (columns, units, cells))
+    def csv_data(cells, metric_units=units):
+        return "\n".join(",".join(line) for line in (columns, metric_units, cells))
 
-    def profile(cells, repeats=1):
-        strict = ncu._parse_ncu_csv(csv_data(cells), columns[1:], missing=None, duration_us=True)
+    def profile(cells, repeats=1, metric_units=units):
+        strict = ncu._parse_ncu_csv(
+            csv_data(cells, metric_units), columns[1:], missing=None, duration_us=True,
+        )
         return ncu._resource_profile(strict, 99532800, 52428800, repeats, "fixture.ncu-rep")
 
     assert profile(values)["resource_precision"] == "fp32"
+    modern = profile(["fixture_kernel", "20", "99532.8", *values[3:]],
+                     metric_units=["", "us", "Kbyte", *units[3:]])
+    assert modern["resource_profile"]["kernel_duration_us"] == 20
+    assert modern["resource_profile"]["dram_bytes"] == 99532800
+    invalid = profile(values, metric_units=["", "us", "sector", *units[3:]])
+    assert "invalid" in invalid["resource_profile"]["exclusion"]
     assert profile([*values[:-1], "1"])["resource_precision"] is None
     assert "invalid" in profile([*values[:-1], "n/a"])["resource_profile"]["exclusion"]
     assert "single invocation" in profile(values, 100)["resource_profile"]["exclusion"]
