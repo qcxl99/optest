@@ -54,7 +54,7 @@ def fixture_timing(config, op_name, candidate, args, row):
                         })
     return dict(latency=1.0, latency_base=ratio, speedup=ratio,
                 native_status=native, native_reason=reason, device_identity={'chip': 'BW1000'}, **external,
-                **comparison(native, reason, ratio, external))
+                **comparison(native, ratio, external))
 
 benchmark._time_case = fixture_timing
 config = SimpleNamespace(getoption={'device': 'cpu'}.get,
@@ -102,11 +102,11 @@ def test_flip_codes_with_same_shape_and_dtype(tmp_path, flagcv_report):
 
 
 @pytest.mark.parametrize("source", ["origin", "nv_baseline"])
-def test_formal_native_failure_and_fallback(tmp_path, flagcv_report, source):
+def test_formal_native_failure_has_no_ratio(tmp_path, flagcv_report, source):
     rows = select_rows(flagcv_report, {"passed", "failed"})
     parsed = parse_perf_data("flip", write_report(tmp_path, flagcv_report), source)
     [dtype] = parsed["data"].values()
-    for status, expected_speedup in [("passed", 2.0), ("failed", 9.0)]:
+    for status, expected_speedup in [("passed", 2.0), ("failed", None)]:
         row = next(row for row in rows if row["formal_status"] == status)
         record = next(record for record in dtype["details"].values()
                       if record.get("formal_status") == status)
@@ -114,8 +114,7 @@ def test_formal_native_failure_and_fallback(tmp_path, flagcv_report, source):
                     "base_data_source", "base_shape_key", "base_raw_speedup"):
             assert record[key] == row[key]
         assert record["speedup"] == expected_speedup
-        assert record["display_speedup"] == row["display_speedup"]
-        assert record["speedup_source"] == row["speedup_source"]
+        assert record["speedup_source"] == (row["formal_source"] if expected_speedup is not None else None)
 
 
 def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_report):
@@ -140,8 +139,6 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     assert dtype["sample_count"] == 3 and dtype["speedup_count"] == 1
     assert dtype["formal_status_counts"] == {"passed": 1, "failed": 1, "missing": 1}
     assert dtype["formal_speedup_count"] == 1 and dtype["formal_speedup"] == dtype["speedup"] == 2.0
-    assert dtype["display_speedup"] == 5.5
-    assert dtype["external_fallback_count"] == 1
     assert dtype["device_chip_counts"] == {"BW1000": 3}
     assert dtype["normalization_counts"] == {
         "nvidia_reference": {"equivalent": 1, "raw_only": 0},
@@ -152,7 +149,7 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     tool = Path(run_tests.__file__).with_name("psum_text")
     rendered = subprocess.run([sys.executable, str(tool), str(output), "--single", "--format", "markdown"],
                               check=True, capture_output=True, text=True).stdout
-    assert "formal: failed; external fallback" in rendered
+    assert "formal: failed" in rendered and "external fallback" not in rendered
     assert "formal: missing" in rendered and "N/A" in rendered
     assert "failed=1, missing=1, passed=1" in rendered
     assert "NVIDIA reference cuda/fp32" in rendered and "dual profile cuda/fp32" in rendered
@@ -161,7 +158,8 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     assert len(dtype["details"]) == 3
     [failed] = [record for record in dtype["details"].values()
                 if record["formal_status"] == "failed"]
-    assert failed["speedup"] == 9.0 and failed["formal_speedup"] is None
+    assert failed["speedup"] is None and failed["formal_speedup"] is None
+    assert failed["compared_speedup"] == 9.0
     assert failed["normalization"]["factor_source"] == "hardware_specs.json"
     assert failed["device_identity"] == {"chip": "BW1000"}
 
@@ -212,7 +210,6 @@ def test_formal_summary_without_a_producer_checkout(tmp_path):
     [summary] = parsed["data"].values()
     assert summary["formal_speedup"] == summary["speedup"] == 2.0
     assert summary["formal_speedup_count"] == summary["speedup_count"] == 1
-    assert summary["external_fallback_count"] == 1
     assert summary["normalization_counts"] == {
         "nvidia_reference": {"equivalent": 0, "raw_only": 1},
         "dual_profile": {"equivalent": 1, "raw_only": 0},
@@ -220,12 +217,12 @@ def test_formal_summary_without_a_producer_checkout(tmp_path):
     assert summary["device_chip_counts"] == {"BW1000": 2, "unverified": 1}
     fallback = summary["details"]["fallback"]
     assert fallback["formal_status"] == "failed" and fallback["formal_speedup"] is None
-    assert fallback["display_speedup"] == 7.0
-    assert summary["details"]["missing"]["display_speedup"] is None
+    assert fallback["speedup"] is None and fallback["compared_speedup"] == 7.0
+    assert summary["details"]["missing"]["speedup"] is None
 
 
 @pytest.mark.parametrize("include_pass", [True, False])
-def test_producer_display_selection(tmp_path, include_pass):
+def test_formal_result_ignores_obsolete_display_fields(tmp_path, include_pass):
     rows = [
         {
             "case_id": "fallback",
@@ -263,15 +260,13 @@ def test_producer_display_selection(tmp_path, include_pass):
     [summary] = parsed["data"].values()
     assert summary["speedup"] == summary["formal_speedup"] == (2.0 if include_pass else None)
     assert summary["speedup_count"] == summary["formal_speedup_count"] == int(include_pass)
-    assert summary["display_speedup"] == (4.5 if include_pass else 7.0)
-    assert summary["external_fallback_count"] == 1
     for row in rows:
         record = summary["details"][row["case_id"]]
-        for key in ("formal_status", "formal_source", "display_speedup",
-                    "speedup_source", "compared_speedup", "base_raw_speedup"):
+        for key in ("formal_status", "formal_source", "compared_speedup", "base_raw_speedup"):
             assert record.get(key) == row.get(key)
         assert record["formal_speedup"] == (2.0 if row["case_id"] == "native" else None)
-        assert record["speedup"] == row["display_speedup"]
+        assert record["speedup"] == record["formal_speedup"]
+        assert "display_speedup" not in record
 
 
 @pytest.mark.parametrize("case_id", ["", " ", 123])

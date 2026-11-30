@@ -69,8 +69,6 @@ def _case_label(key, row, after=None):
 
     def status(record):
         state = record.get("formal_status", "unknown")
-        if record.get("formal_speedup") is None and record.get("display_speedup") is not None:
-            state += "; external fallback"
         profile = record.get("normalization") or {}
         if profile.get("basis"):
             basis = {"nvidia_reference": "NVIDIA reference", "dual_profile": "dual profile"}

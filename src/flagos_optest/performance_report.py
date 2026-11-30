@@ -37,14 +37,7 @@ def _case_record(result, *, speedup_source):
     compared = _ratio(result.get("compared_speedup"))
     if "formal_status" in result:
         formal = _ratio(result.get("formal_speedup")) if result["formal_status"] == "passed" else None
-        if "display_speedup" in result:
-            speedup = _ratio(result["display_speedup"])
-            used = result.get("speedup_source")
-        else:
-            # Older formal reports omitted the publisher's display selection.
-            speedup, used = formal, result.get("formal_source")
-            if speedup is None and compared is not None:
-                speedup, used = compared, "nv_baseline"
+        speedup, used = formal, result.get("formal_source")
     elif compared is not None and (speedup_source == "nv_baseline" or measured is None):
         speedup, used = compared, "nv_baseline"
     else:
@@ -71,7 +64,7 @@ def _case_record(result, *, speedup_source):
     for field in (
         "case_id", "legacy_case_id", "config", "params",
         "formal_status", "formal_source", "native_status", "native_reason",
-        "baseline_source", "baseline_version", "native_comparator", "speedup_fallback_reason",
+        "baseline_source", "baseline_version", "native_comparator",
         "reference_target", "reference_gap", "timing_protocol", "candidate_source",
         "measurement_scope", "kernel_dispatch", "device_identity", "normalization",
     ):
@@ -81,7 +74,6 @@ def _case_record(result, *, speedup_source):
         record["shape_detail"] = result["shape_detail"]
     if "formal_status" in result:
         record["formal_speedup"] = formal
-        record["display_speedup"] = speedup
     return record
 
 
@@ -106,9 +98,6 @@ def _summarize(details, rows):
             formal_status_counts=dict(Counter(row["formal_status"] for row in formal_rows)),
             native_status_counts=dict(Counter(row["native_status"] for row in formal_rows
                                               if "native_status" in row)),
-            display_speedup=fmean(ratios) if ratios else None,
-            external_fallback_count=sum(row["formal_speedup"] is None and
-                                        row["speedup_source"] == "nv_baseline" for row in formal_rows),
         )
     normalization_rows = [row for row in rows if isinstance(row.get("normalization"), dict)]
     if normalization_rows:

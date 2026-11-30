@@ -250,13 +250,11 @@ and keep `shape_detail` for display; legacy reports still use shape keys.
 Duplicate case IDs within an operator are invalid. `sample_count` counts
 records, `shape_count` counts distinct shapes, and `speedup_count` counts the
 ratios contributing to aggregate `speedup`. Missing ratios stay `null`.
-For producers that publish formal results, `speedup` and `speedup_count` match
-`formal_speedup` and `formal_speedup_count`. Optest uses the producer's
-display ratio and source when supplied. `formal_status_counts`,
-`display_speedup` and `external_fallback_count` describe comparison coverage.
-An external fallback can appear in details without
-turning a formal native failure into a pass. The scheduler's operator status
-still describes execution of the benchmark, not comparator qualification.
+For producers that publish formal results, Optest uses the producer's formal
+ratio and source. `speedup` and `speedup_count` match `formal_speedup` and
+`formal_speedup_count`. `formal_status_counts` describes comparison coverage.
+Failed comparisons have no formal speedup. The operator status reports
+benchmark execution separately from comparison status.
 The summary-level `speedup_source` remains the requested legacy preference;
 formal comparison provenance is per case in the detail records.
 
