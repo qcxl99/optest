@@ -1,6 +1,7 @@
 """Host-only contract with the adjacent FlagCV checkout (or FLAGCV_CONTRACT_ROOT)."""
 
 import json
+import shlex
 import os
 import subprocess
 import sys
@@ -162,6 +163,43 @@ def test_scheduler_compacts_and_hydrates_flagcv(tmp_path, monkeypatch, flagcv_re
     assert failed["compared_speedup"] == 9.0
     assert failed["normalization"]["factor_source"] == "hardware_specs.json"
     assert failed["device_identity"] == {"chip": "BW1000"}
+
+
+@pytest.mark.parametrize("scenario", ["missing", "failed", "passed"])
+def test_scheduler_uses_only_cpp_event_for_flagcv(tmp_path, monkeypatch, scenario):
+    from flagos_optest import run_tests
+
+    env = {"FLAGCV_OPTEST": "1"}
+    if scenario != "missing":
+        env["FLAGCV_CPP_BENCHMARK"] = "/build path/flagcv_benchmark"
+    monkeypatch.setattr(run_tests, "ROOT", tmp_path / "checkout")
+    monkeypatch.setattr(run_tests, "CFG", SimpleNamespace(
+        output_dir=tmp_path, timeout=10, base_data="/python-event.json"))
+    monkeypatch.setattr(run_tests, "get_env", lambda device: env)
+
+    def run_command(op, cmd, **kwargs):
+        assert scenario != "missing"
+        parts = shlex.split(cmd)
+        assert parts[1:6] == [str(run_tests.ROOT / "tools" / "cpp_event_report.py"),
+                              "--benchmark", env["FLAGCV_CPP_BENCHMARK"], "--op", op]
+        assert not any(part.startswith("--base-data") for part in parts)
+        rows = [{"case_id": "native", "latency": 0.01, "latency_base": 0.02,
+                 "formal_status": "passed", "formal_speedup": 2.0, "formal_source": "origin",
+                 "measurement_scope": "cpp_event"},
+                {"case_id": "missing", "latency": 0.01, "formal_status": "missing",
+                 "formal_speedup": None, "measurement_scope": "cpp_event"}]
+        Path(parts[-1]).write_text(json.dumps(
+            {op: {"result": "passed", "details": [{"dtype": "torch.float32", "result": rows}]}}))
+        return int(scenario == "failed")
+
+    monkeypatch.setattr(run_tests, "run_cmd", run_command)
+    result = run_tests.run_benchmark_q(0, "add")
+    if scenario == "passed":
+        [dtype] = result["data"].values()
+        assert dtype["formal_speedup"] == 2.0 and dtype["formal_speedup_count"] == 1
+        assert result["data_file"] == "add/performance_result.json"
+    else:
+        assert result["status"] == "Error" and result["data"] == {}
 
 
 def test_duplicate_id_across_dtype_groups_is_an_error(tmp_path):

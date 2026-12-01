@@ -84,7 +84,7 @@ defaults:
 repos:
   FlagCV:
     org: qcxl99
-    default_branch: delivery/six-operators-standards
+    default_branch: pr/flagcv-delivery
     base_data: data/op_flagcv_perf_baseline.json
     base_data_optional: true
     backends:

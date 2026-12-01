@@ -26,7 +26,7 @@ def test_real_candidate_and_baseline_workflow_resolvers(tmp_path):
                    cwd=ROOT, env=env, check=True)
     resolved = dict(line.split("=", 1) for line in output.read_text().splitlines())
     assert resolved["target_repo"] == "qcxl99/FlagCV"
-    assert resolved["checkout_ref"] == "delivery/six-operators-standards"
+    assert resolved["checkout_ref"] == "pr/flagcv-delivery"
     assert resolved["ops"] == "add"
     [chip] = json.loads(resolved["matrix_container"])["include"]
     settings = json.loads(chip["test_env"])
