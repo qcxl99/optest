@@ -112,9 +112,14 @@ def test_ncu_csv_evidence_with_real_recipe_and_opt_table(tmp_path, monkeypatch):
     assert "invalid" in profile([*values[:-1], "n/a"])["resource_profile"]["exclusion"]
     assert "single invocation" in profile(values, 100)["resource_profile"]["exclusion"]
     aggregate = ncu._parse_ncu_csv(csv_data(values), columns[1:])
-    metadata = {**profile(values), "per_kernel": ncu._build_per_kernel(aggregate, None)}
+    measured = ncu._parse_ncu_csv(csv_data(values), [ncu.DURATION], missing=None, duration_us=True)
+    kernels = ncu._build_per_kernel(aggregate, None, durations_us=measured[ncu.DURATION])
+    assert "kernel_duration_us" not in ncu._build_per_kernel(aggregate, None, durations_us=[None])[0]
+    metadata = {**profile(values), "per_kernel": kernels}
     protocol = PROFILES["default"].name
-    record = ncu._finalize_record(0.020, metadata, config=row["config"])
+    record = ncu._finalize_record(0.040, metadata, config=row["config"])
+    assert record["per_kernel"][0]["kernel_duration_us"] == 20
+    assert record["per_kernel"][0]["T_us"] == 40
     record["timing_protocol"] = protocol
     factors = ncu.build_scaling_factors()
     target_factor = next(chip["measured"]["vector"]["fp32"] for chip in factors["chips"] if chip["chip"] == "BW1000")
@@ -123,7 +128,7 @@ def test_ncu_csv_evidence_with_real_recipe_and_opt_table(tmp_path, monkeypatch):
     baseline = tmp_path / "csv-fixture.json"
     baseline.write_text(json.dumps(data))
     target = identify("hygon", {"name": "BW", "arch": "gfx936", "compute_units": 80}, "BW1000")
-    result = external_result(baseline, row, 0.040, protocol, target)
+    result = external_result(baseline, row, 0.080, protocol, target)
     assert result["base_raw_speedup"] == 0.5
     assert result["base_scaling_factor"] == target_factor
     assert result["compared_speedup"] == pytest.approx(0.5 / target_factor)

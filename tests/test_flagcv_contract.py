@@ -233,6 +233,7 @@ def test_formal_result_ignores_obsolete_display_fields(tmp_path, include_pass):
             "speedup_source": "nv_baseline",
             "compared_speedup": 9.0,
             "base_raw_speedup": 3.0,
+            "normalized_kernel_speedup": 100.0,
         },
         {
             "case_id": "no-display",
@@ -267,6 +268,7 @@ def test_formal_result_ignores_obsolete_display_fields(tmp_path, include_pass):
         assert record["formal_speedup"] == (2.0 if row["case_id"] == "native" else None)
         assert record["speedup"] == record["formal_speedup"]
         assert "display_speedup" not in record
+        assert record.get("normalized_kernel_speedup") == row.get("normalized_kernel_speedup")
 
 
 @pytest.mark.parametrize("case_id", ["", " ", 123])

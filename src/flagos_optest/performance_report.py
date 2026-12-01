@@ -58,6 +58,13 @@ def _case_record(result, *, speedup_source):
         "base_latency_ms",
         "base_scaling_factor",
         "base_miss_reason",
+        "base_kernel_duration_us",
+        "kernel_duration_us",
+        "base_kernel_raw_speedup",
+        "kernel_bandwidth_factor",
+        "equivalent_kernel_us",
+        "normalized_kernel_speedup",
+        "kernel_comparison_reason",
     ):
         if result.get(field) is not None:
             record[field] = result[field]

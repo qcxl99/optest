@@ -225,7 +225,7 @@ def _resource_profile(agg, working_set_bytes, l2_bytes, ncu_repeats, report_path
     return result
 
 
-def _build_per_kernel(agg, tensor_metric):
+def _build_per_kernel(agg, tensor_metric, *, durations_us=()):
     names = agg.get(KERNEL_NAME_COL, [])
     n = len(names)
     if n == 0:
@@ -237,6 +237,9 @@ def _build_per_kernel(agg, tensor_metric):
 
     dur = col(DURATION)
     dur_sum = sum(dur)
+    valid_durations = len(durations_us) == n and all(
+        value is not None and math.isfinite(value) and value > 0 for value in durations_us
+    )
     cuda_cols = {m: col(m) for m in FLOP_CUDA_CORE}
     tensor_col = col(tensor_metric) if tensor_metric else [0.0] * n
     mem_col = col(MEMORY_BYTES)
@@ -250,6 +253,7 @@ def _build_per_kernel(agg, tensor_metric):
         per_kernel.append(
             {
                 "name": names[i],
+                **({"kernel_duration_us": durations_us[i]} if valid_durations else {}),
                 "F_cuda": f_cuda,
                 "F_tensor": tensor_col[i],
                 "B_mem": mem_col[i],
@@ -400,7 +404,8 @@ torch.cuda.nvtx.range_pop()"""
         U_mem = util["memory_bw"] * 100.0
         U_bottle = util[bottleneck] * 100.0 if bottleneck else 0.0
 
-        per_kernel = _build_per_kernel(agg, tensor_metric)
+        measured = _parse_ncu_csv(imp.stdout, [DURATION], missing=None, duration_us=True)
+        per_kernel = _build_per_kernel(agg, tensor_metric, durations_us=measured.get(DURATION, ()))
 
         result = {
             "F_cuda": flops_cuda,
