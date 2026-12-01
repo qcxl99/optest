@@ -1115,19 +1115,6 @@ jobs:
           echo "[Run ops tests] Test ops: ${TEST_OPS}"
           echo "[Run ops tests] Excluded ops: ${TEST_EXCLUDE_OPS:-<none>}"
           mkdir -p "${OUTPUT_DIR}"
-          if [ "${FLAGCV_OPTEST:-}" = 1 ] && [ -z "${FLAGCV_CPP_BENCHMARK:-}" ]; then
-            backend="${FLAGOS_GPU_VENDOR:?FlagCV requires a detected GPU vendor}"
-            build="${PWD}/build-optest-${backend}"
-            sdk_args=()
-            if [ -n "${HIP_CMAKE_DIR:-}" ]; then
-              sdk_args+=("-Dhip_DIR=${HIP_CMAKE_DIR}")
-            fi
-            cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release \
-              -DFLAGCV_BACKENDS="$backend" -DFLAGCV_BUILD_TESTS=OFF \
-              -DFLAGCV_BUILD_BENCHMARKS=ON "${sdk_args[@]}"
-            cmake --build "$build" --target "flagcv_benchmark_${backend}" --parallel
-            export FLAGCV_CPP_BENCHMARK="$build/backends/$backend/validation/flagcv_benchmark_$backend"
-          fi
           # remove cache to avoid potential issues with stale files
           rm -rf ~/.triton/cache && rm -rf ~/.flaggems
           # run tests with specified GPUs and output directory

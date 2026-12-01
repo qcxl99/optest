@@ -1000,29 +1000,22 @@ def run_benchmark_q(gpu_id, op):
     env = get_env(str(gpu_id))
 
     benchmark_dir = ROOT / "benchmark"
+    result_file = benchmark_dir / f"benchmark_{op}.json"
+    if result_file.exists():
+        result_file.unlink()
+
     op_dir = CFG.output_dir.joinpath(op)
     ensure_dir(op_dir)
-    flagcv = env.get("FLAGCV_OPTEST") == "1"
-    result_file = (op_dir / "cpp-event.json" if flagcv
-                   else benchmark_dir / f"benchmark_{op}.json")
-    result_file.unlink(missing_ok=True)
+
     dur = time.time()
-    if flagcv:
-        executable = env.get("FLAGCV_CPP_BENCHMARK")
-        if not executable:
-            return {"status": "Error", "reason": "FLAGCV_CPP_BENCHMARK is required",
-                    "exit_code": 1, "duration": 0, "data": {}}
-        cmd = shlex.join([sys.executable, str(ROOT / "tools" / "cpp_event_report.py"),
-                          "--benchmark", executable, "--op", op, "--output", str(result_file.resolve())])
-    else:
-        marker = op_marker(op)
-        cmd = (
-            f"pytest {shlex.quote(str(benchmark_dir))} -m {shlex.quote(marker)} "
-            f"--level core --record json --output {shlex.quote(str(result_file))} "
-            "--continue-on-collection-errors"
-        )
-        if getattr(CFG, "base_data", None):
-            cmd += f" --base-data={shlex.quote(CFG.base_data)}"
+    marker = op_marker(op)
+    cmd = (
+        f"pytest {shlex.quote(str(benchmark_dir))} -m {shlex.quote(marker)} "
+        f"--level core --record json --output {shlex.quote(str(result_file))} "
+        "--continue-on-collection-errors"
+    )
+    if getattr(CFG, "base_data", None):
+        cmd += f" --base-data={shlex.quote(CFG.base_data)}"
     code = run_cmd(
         op,
         cmd,
@@ -1040,10 +1033,6 @@ def run_benchmark_q(gpu_id, op):
             "duration": dur,
             "data": {},
         }
-
-    if flagcv and code != 0:
-        return {"status": "Error", "reason": "FlagCV C++ Event benchmark failed",
-                "exit_code": code, "duration": dur, "data": {}}
 
     if not result_file.exists():
         return {
