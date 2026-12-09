@@ -1,4 +1,818 @@
 {
+  "flagcv_resource_envelopes": {
+    "schema_version": "flagcv-resource-envelopes/1",
+    "protocol": "flagcv-profiler-kernel-cache-prep/1",
+    "max_stable_round_ratio": 1.2,
+    "cache_preparation": {
+      "evicted": "same-stream 256 MiB copy",
+      "reused": "three same-stream executions"
+    },
+    "devices": [
+      {
+        "vendor": "nvidia",
+        "chip": "H100 80GB HBM3",
+        "calibration_uuid": "cc248ebf-79d0-42d7-da65-99d1ef6f4ed1",
+        "cache_boundaries_bytes": [
+          52428800
+        ],
+        "points": [
+          {
+            "id": "touch",
+            "resource": "latency",
+            "cache": "reused",
+            "rounds_us": [
+              1.024,
+              1.056,
+              1.024
+            ]
+          },
+          {
+            "id": "touch",
+            "resource": "latency",
+            "cache": "evicted",
+            "rounds_us": [
+              1.184,
+              1.312,
+              1.184
+            ]
+          },
+          {
+            "id": "1r1w_1b_6144",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              0.992,
+              1.024,
+              1.024
+            ],
+            "working_set_bytes": 6144
+          },
+          {
+            "id": "1r1w_1b_6144",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.184,
+              1.185,
+              1.28
+            ],
+            "working_set_bytes": 6144
+          },
+          {
+            "id": "1r1w_1b_65536",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              1.024,
+              1.056,
+              1.024
+            ],
+            "working_set_bytes": 65536
+          },
+          {
+            "id": "1r1w_1b_65536",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.439,
+              1.344,
+              1.471
+            ],
+            "working_set_bytes": 65536
+          },
+          {
+            "id": "1r1w_1b_1048576",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              1.633,
+              1.632,
+              1.632
+            ],
+            "working_set_bytes": 1048576
+          },
+          {
+            "id": "1r1w_1b_1048576",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.857,
+              1.92,
+              1.856
+            ],
+            "working_set_bytes": 1048576
+          },
+          {
+            "id": "1r1w_1b_7340032",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              5.376,
+              5.376,
+              5.344
+            ],
+            "working_set_bytes": 7340032
+          },
+          {
+            "id": "1r1w_1b_7340032",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              5.631,
+              5.6,
+              5.6
+            ],
+            "working_set_bytes": 7340032
+          },
+          {
+            "id": "1r1w_1b_9437184",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              6.592,
+              6.592,
+              6.592
+            ],
+            "working_set_bytes": 9437184
+          },
+          {
+            "id": "1r1w_1b_9437184",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              6.816,
+              6.88,
+              6.848
+            ],
+            "working_set_bytes": 9437184
+          },
+          {
+            "id": "1r1w_1b_50331648",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              30.816,
+              30.784,
+              30.816
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "1r1w_1b_50331648",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              30.848,
+              30.816,
+              30.848
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "1r1w_1b_54525952",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              33.504,
+              33.312,
+              33.312
+            ],
+            "working_set_bytes": 54525952
+          },
+          {
+            "id": "1r1w_1b_54525952",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              33.536,
+              33.28,
+              33.248
+            ],
+            "working_set_bytes": 54525952
+          },
+          {
+            "id": "1r1w_1b_201326592",
+            "resource": "1r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              119.679,
+              119.616,
+              119.616
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "1r1w_1b_201326592",
+            "resource": "1r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              119.679,
+              119.775,
+              119.679
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "2r1w_1b_6144",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              1.024,
+              1.024,
+              1.024
+            ],
+            "working_set_bytes": 6144
+          },
+          {
+            "id": "2r1w_1b_6144",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.28,
+              1.248,
+              1.184
+            ],
+            "working_set_bytes": 6144
+          },
+          {
+            "id": "2r1w_1b_65536",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              1.024,
+              1.056,
+              1.024
+            ],
+            "working_set_bytes": 64512
+          },
+          {
+            "id": "2r1w_1b_65536",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.44,
+              1.408,
+              1.472
+            ],
+            "working_set_bytes": 64512
+          },
+          {
+            "id": "2r1w_1b_1048576",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              1.441,
+              1.44,
+              1.44
+            ],
+            "working_set_bytes": 1047552
+          },
+          {
+            "id": "2r1w_1b_1048576",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.888,
+              1.888,
+              1.857
+            ],
+            "working_set_bytes": 1047552
+          },
+          {
+            "id": "2r1w_1b_7340032",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              3.968,
+              3.967,
+              3.936
+            ],
+            "working_set_bytes": 7339008
+          },
+          {
+            "id": "2r1w_1b_7340032",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              4.704,
+              4.768,
+              4.736
+            ],
+            "working_set_bytes": 7339008
+          },
+          {
+            "id": "2r1w_1b_9437184",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              4.768,
+              4.8,
+              4.768
+            ],
+            "working_set_bytes": 9437184
+          },
+          {
+            "id": "2r1w_1b_9437184",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              5.504,
+              5.599,
+              5.568
+            ],
+            "working_set_bytes": 9437184
+          },
+          {
+            "id": "2r1w_1b_50331648",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              21.184,
+              21.216,
+              21.152
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "2r1w_1b_50331648",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              22.048,
+              22.24,
+              21.952
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "2r1w_1b_54525952",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              22.848,
+              22.784,
+              22.784
+            ],
+            "working_set_bytes": 54524928
+          },
+          {
+            "id": "2r1w_1b_54525952",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              23.616,
+              23.553,
+              23.776
+            ],
+            "working_set_bytes": 54524928
+          },
+          {
+            "id": "2r1w_1b_201326592",
+            "resource": "2r1w_1b",
+            "cache": "reused",
+            "rounds_us": [
+              80.641,
+              80.671,
+              80.704
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "2r1w_1b_201326592",
+            "resource": "2r1w_1b",
+            "cache": "evicted",
+            "rounds_us": [
+              81.28,
+              81.599,
+              81.312
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "2r1w_4b_6144",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              1.056,
+              1.025,
+              1.056
+            ],
+            "working_set_bytes": 6144
+          },
+          {
+            "id": "2r1w_4b_6144",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.216,
+              1.28,
+              1.248
+            ],
+            "working_set_bytes": 6144
+          },
+          {
+            "id": "2r1w_4b_65536",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              1.056,
+              1.056,
+              1.056
+            ],
+            "working_set_bytes": 61440
+          },
+          {
+            "id": "2r1w_4b_65536",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.44,
+              1.44,
+              1.44
+            ],
+            "working_set_bytes": 61440
+          },
+          {
+            "id": "2r1w_4b_1048576",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              1.184,
+              1.184,
+              1.184
+            ],
+            "working_set_bytes": 1044480
+          },
+          {
+            "id": "2r1w_4b_1048576",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.855,
+              1.824,
+              1.824
+            ],
+            "working_set_bytes": 1044480
+          },
+          {
+            "id": "2r1w_4b_7340032",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              1.984,
+              1.984,
+              1.984
+            ],
+            "working_set_bytes": 7335936
+          },
+          {
+            "id": "2r1w_4b_7340032",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              4.48,
+              4.544,
+              4.416
+            ],
+            "working_set_bytes": 7335936
+          },
+          {
+            "id": "2r1w_4b_9437184",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              2.176,
+              2.208,
+              2.176
+            ],
+            "working_set_bytes": 9437184
+          },
+          {
+            "id": "2r1w_4b_9437184",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              5.056,
+              5.152,
+              5.088
+            ],
+            "working_set_bytes": 9437184
+          },
+          {
+            "id": "2r1w_4b_50331648",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              15.904,
+              16.448,
+              15.872
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "2r1w_4b_50331648",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              18.368,
+              18.464,
+              18.624
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "2r1w_4b_54525952",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              18.112,
+              17.856,
+              18.016
+            ],
+            "working_set_bytes": 54521856
+          },
+          {
+            "id": "2r1w_4b_54525952",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              20.128,
+              20.384,
+              20.096
+            ],
+            "working_set_bytes": 54521856
+          },
+          {
+            "id": "2r1w_4b_201326592",
+            "resource": "2r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              66.144,
+              66.72,
+              66.783
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "2r1w_4b_201326592",
+            "resource": "2r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              66.752,
+              67.744,
+              66.975
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "fp32",
+            "resource": "fp32",
+            "cache": "reused",
+            "rounds_us": [
+              20.224,
+              20.224,
+              20.192
+            ],
+            "logical_ops": 536870912
+          },
+          {
+            "id": "fp32",
+            "resource": "fp32",
+            "cache": "evicted",
+            "rounds_us": [
+              22.08,
+              22.048,
+              22.177
+            ],
+            "logical_ops": 536870912
+          },
+          {
+            "id": "int_logic",
+            "resource": "int_logic",
+            "cache": "reused",
+            "rounds_us": [
+              21.759,
+              21.696,
+              21.664
+            ],
+            "logical_ops": 536870912
+          },
+          {
+            "id": "int_logic",
+            "resource": "int_logic",
+            "cache": "evicted",
+            "rounds_us": [
+              23.391,
+              23.36,
+              23.456
+            ],
+            "logical_ops": 536870912
+          },
+          {
+            "id": "1r1w_4b_1048576",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.792,
+              1.792,
+              1.825
+            ],
+            "working_set_bytes": 1048576
+          },
+          {
+            "id": "1r1w_4b_1048576",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              1.184,
+              1.184,
+              1.184
+            ],
+            "working_set_bytes": 1048576
+          },
+          {
+            "id": "1r1w_4b_201326592",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              67.424,
+              67.584,
+              66.528
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "1r1w_4b_201326592",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              67.583,
+              67.872,
+              67.871
+            ],
+            "working_set_bytes": 201326592
+          },
+          {
+            "id": "1r1w_4b_50331648",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              17.728,
+              18.08,
+              17.856
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "1r1w_4b_50331648",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              16.063,
+              15.775,
+              15.808
+            ],
+            "working_set_bytes": 50331648
+          },
+          {
+            "id": "1r1w_4b_54525952",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              19.103,
+              19.2,
+              19.232
+            ],
+            "working_set_bytes": 54525952
+          },
+          {
+            "id": "1r1w_4b_54525952",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              17.761,
+              17.696,
+              18.048
+            ],
+            "working_set_bytes": 54525952
+          },
+          {
+            "id": "1r1w_4b_6144",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.344,
+              1.312,
+              1.312
+            ],
+            "working_set_bytes": 4096
+          },
+          {
+            "id": "1r1w_4b_6144",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              1.055,
+              1.024,
+              1.024
+            ],
+            "working_set_bytes": 4096
+          },
+          {
+            "id": "1r1w_4b_65536",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              1.44,
+              1.376,
+              1.568
+            ],
+            "working_set_bytes": 65536
+          },
+          {
+            "id": "1r1w_4b_65536",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              1.024,
+              1.024,
+              1.024
+            ],
+            "working_set_bytes": 65536
+          },
+          {
+            "id": "1r1w_4b_7340032",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              4.065,
+              4.128,
+              4.16
+            ],
+            "working_set_bytes": 7340032
+          },
+          {
+            "id": "1r1w_4b_7340032",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              2.272,
+              2.272,
+              2.272
+            ],
+            "working_set_bytes": 7340032
+          },
+          {
+            "id": "1r1w_4b_9437184",
+            "resource": "1r1w_4b",
+            "cache": "evicted",
+            "rounds_us": [
+              4.672,
+              4.736,
+              4.672
+            ],
+            "working_set_bytes": 9437184
+          },
+          {
+            "id": "1r1w_4b_9437184",
+            "resource": "1r1w_4b",
+            "cache": "reused",
+            "rounds_us": [
+              2.592,
+              2.592,
+              2.592
+            ],
+            "working_set_bytes": 9437184
+          }
+        ],
+        "provenance": {
+          "base_table_sha256": "c5cdd4e3af5f58bdbb78011ff604c60f45022c771db9aa613ef7e86ec964139e",
+          "packed_receipts": [
+            {
+              "file": "packed-0/receipt.json",
+              "sha256": "c977a1007f1e785849f4805d78bf3a352b7a99cefc92a3ca44359496a6c307f7",
+              "pid": 1424773
+            },
+            {
+              "file": "packed-1/receipt.json",
+              "sha256": "9da81b62b3eb8ce050da55a9f49136c42461de9738b31fff2ab15a4c4fa78ed2",
+              "pid": 1424972
+            },
+            {
+              "file": "packed-2/receipt.json",
+              "sha256": "dbef825de3119c0c229cef88e23402adf122e706df6115697c6fc6f6e192f517",
+              "pid": 1425106
+            }
+          ],
+          "capture_sha256": "b89ace37e850b8a5696046fc58106bb4e52ab24198a4040a92cb3b3b19f3b915",
+          "compute_probes": {
+            "fp32": "separate FP32 multiply and add",
+            "int_logic": "effective INT32 XOR and add"
+          }
+        }
+      }
+    ]
+  },
   "chips": [
     {
       "vendor": "nvidia",
