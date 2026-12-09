@@ -1,0 +1,375 @@
+{
+  "device": "h100",
+  "uuid": "cc248ebf-79d0-42d7-da65-99d1ef6f4ed1",
+  "pci": "0000:19:00.0",
+  "domain": "profiler_kernel",
+  "stream_handle": 201864992,
+  "pid": 1352136,
+  "round": 0,
+  "configurations": [
+    {
+      "id": "touch",
+      "kernel": "roof_touch",
+      "resource": "latency",
+      "elements": 1,
+      "itemsize": 4
+    },
+    {
+      "id": "1r1w_1b_6144",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 3072,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 6144
+    },
+    {
+      "id": "1r1w_1b_65536",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 32768,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 65536
+    },
+    {
+      "id": "1r1w_1b_1048576",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 524288,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 1048576
+    },
+    {
+      "id": "1r1w_1b_7340032",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 3670016,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 7340032
+    },
+    {
+      "id": "1r1w_1b_9437184",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 4718592,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 9437184
+    },
+    {
+      "id": "1r1w_1b_50331648",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 25165824,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 50331648
+    },
+    {
+      "id": "1r1w_1b_54525952",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 27262976,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 54525952
+    },
+    {
+      "id": "1r1w_1b_201326592",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 100663296,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 201326592
+    },
+    {
+      "id": "2r1w_1b_6144",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 2048,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 6144
+    },
+    {
+      "id": "2r1w_1b_65536",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 21504,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 64512
+    },
+    {
+      "id": "2r1w_1b_1048576",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 349184,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 1047552
+    },
+    {
+      "id": "2r1w_1b_7340032",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 2446336,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 7339008
+    },
+    {
+      "id": "2r1w_1b_9437184",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 3145728,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 9437184
+    },
+    {
+      "id": "2r1w_1b_50331648",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 16777216,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 50331648
+    },
+    {
+      "id": "2r1w_1b_54525952",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 18174976,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 54524928
+    },
+    {
+      "id": "2r1w_1b_201326592",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 67108864,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 201326592
+    },
+    {
+      "id": "2r1w_4b_6144",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 512,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 6144
+    },
+    {
+      "id": "2r1w_4b_65536",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 5120,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 61440
+    },
+    {
+      "id": "2r1w_4b_1048576",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 87040,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 1044480
+    },
+    {
+      "id": "2r1w_4b_7340032",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 611328,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 7335936
+    },
+    {
+      "id": "2r1w_4b_9437184",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 786432,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 9437184
+    },
+    {
+      "id": "2r1w_4b_50331648",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 4194304,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 50331648
+    },
+    {
+      "id": "2r1w_4b_54525952",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 4543488,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 54521856
+    },
+    {
+      "id": "2r1w_4b_201326592",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 16777216,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 201326592
+    },
+    {
+      "id": "fp32",
+      "kernel": "roof_compute",
+      "resource": "fp32",
+      "elements": 1048576,
+      "itemsize": 4,
+      "steps": 256,
+      "logical_ops": 536870912
+    },
+    {
+      "id": "int_logic",
+      "kernel": "roof_compute",
+      "resource": "int_logic",
+      "elements": 1048576,
+      "itemsize": 4,
+      "steps": 256,
+      "logical_ops": 536870912
+    }
+  ],
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "hip": null,
+  "triton": "3.6.0",
+  "numpy": "1.26.4",
+  "props": "_CudaDeviceProperties(name='NVIDIA H100 80GB HBM3', major=9, minor=0, total_memory=81079MB, multi_processor_count=132, uuid=cc248ebf-79d0-42d7-da65-99d1ef6f4ed1, pci_bus_id=25, pci_device_id=0, pci_domain_id=0, L2_cache_size=50MB)",
+  "artifacts": {
+    "touch": {
+      "touch.ptx": "4f5530346d9608f3921967db0f7c189b5778c09684f147af3a36956a719f47b4",
+      "touch.cubin": "83c200f654318c825df1974db4a674c43decfda7a17aad8438afc82369bfa3a3"
+    },
+    "1r1w_1b_6144": {
+      "1r1w_1b_6144.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_6144.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "1r1w_1b_65536": {
+      "1r1w_1b_65536.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_65536.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "1r1w_1b_1048576": {
+      "1r1w_1b_1048576.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_1048576.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "1r1w_1b_7340032": {
+      "1r1w_1b_7340032.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_7340032.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "1r1w_1b_9437184": {
+      "1r1w_1b_9437184.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_9437184.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "1r1w_1b_50331648": {
+      "1r1w_1b_50331648.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_50331648.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "1r1w_1b_54525952": {
+      "1r1w_1b_54525952.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_54525952.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "1r1w_1b_201326592": {
+      "1r1w_1b_201326592.ptx": "210d043f77f660addb4efb325a1f6c7fcb940aaac714806aea58e2f53477240a",
+      "1r1w_1b_201326592.cubin": "38480ac7f5fea358d8f7eec03f733b178e63f5bf000b9e014d7b31faa9b2f56f"
+    },
+    "2r1w_1b_6144": {
+      "2r1w_1b_6144.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_6144.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_1b_65536": {
+      "2r1w_1b_65536.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_65536.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_1b_1048576": {
+      "2r1w_1b_1048576.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_1048576.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_1b_7340032": {
+      "2r1w_1b_7340032.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_7340032.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_1b_9437184": {
+      "2r1w_1b_9437184.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_9437184.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_1b_50331648": {
+      "2r1w_1b_50331648.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_50331648.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_1b_54525952": {
+      "2r1w_1b_54525952.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_54525952.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_1b_201326592": {
+      "2r1w_1b_201326592.ptx": "074707ac96dc04798bfd753b42eb7bcb31a165be3419c19fd4ec3a13aefea248",
+      "2r1w_1b_201326592.cubin": "4f808e7ab208f27c53b56b83a001014e4e02d86d0fbd0bfe66f90d4ea2525880"
+    },
+    "2r1w_4b_6144": {
+      "2r1w_4b_6144.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_6144.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "2r1w_4b_65536": {
+      "2r1w_4b_65536.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_65536.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "2r1w_4b_1048576": {
+      "2r1w_4b_1048576.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_1048576.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "2r1w_4b_7340032": {
+      "2r1w_4b_7340032.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_7340032.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "2r1w_4b_9437184": {
+      "2r1w_4b_9437184.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_9437184.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "2r1w_4b_50331648": {
+      "2r1w_4b_50331648.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_50331648.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "2r1w_4b_54525952": {
+      "2r1w_4b_54525952.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_54525952.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "2r1w_4b_201326592": {
+      "2r1w_4b_201326592.ptx": "ff835f3d421731c4471f47b4137186591fac6ffbe748f808e4eac9a8c4f1d628",
+      "2r1w_4b_201326592.cubin": "1d7437976242fd6cdca23ef7f0281d866385d0f084604eab09f0a3ff480f4522"
+    },
+    "fp32": {
+      "fp32.ptx": "01c741aac869a761ffa430ac05859010d1ef9d8ccb9dd92500bf99bc7b0cc7d4",
+      "fp32.cubin": "0ee4f6ad8a2a8fc977ae2e9089bf135928f8ffcd9ace15133ed838b4d45da24a"
+    },
+    "int_logic": {
+      "int_logic.ptx": "c369cfedef11c5ae51c936d9a3ff30bd6f31d1e81ad1cf2666945b76f56b7f82",
+      "int_logic.cubin": "940e4f2eeaa326745fc4e88bca206582ee1eb13a06e39f8c3cf6d1689c5c2539"
+    }
+  },
+  "seed": 112701,
+  "sources": {
+    "capture.py": "0904270929f2ac6d7ec8f21f788953044a752de01c44d8124de96a58c0703683",
+    "resources.py": "b9517a31ea1029a532d392765258d191122c7567c9a92e7d70f651b3b9ed0c36",
+    "protocol.md": "6482151198ce3f87fb039914dcf1212ff30b69af72d19e700d551e984667b015"
+  },
+  "elapsed_s": 2.9734510015696287
+}

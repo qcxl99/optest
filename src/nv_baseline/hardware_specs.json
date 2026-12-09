@@ -786,6 +786,7 @@
           }
         ],
         "provenance": {
+          "calibration_report": "docs/resource-calibration/h100-20261208/README.md",
           "base_table_sha256": "c5cdd4e3af5f58bdbb78011ff604c60f45022c771db9aa613ef7e86ec964139e",
           "packed_receipts": [
             {
@@ -806,8 +807,8 @@
           ],
           "capture_sha256": "b89ace37e850b8a5696046fc58106bb4e52ab24198a4040a92cb3b3b19f3b915",
           "compute_probes": {
-            "fp32": "separate FP32 multiply and add",
-            "int_logic": "effective INT32 XOR and add"
+            "fp32": "mixed FP32 multiply/add register chain",
+            "int_logic": "mixed INT32 XOR/add register chain"
           }
         }
       }

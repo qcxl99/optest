@@ -1,0 +1,115 @@
+"""Collect the missing one-time packed curve and measure only FlagCV candidates."""
+import argparse
+import hashlib
+import json
+import math
+import operator
+import os
+import sys
+from collections import defaultdict
+from pathlib import Path
+from statistics import median
+from types import SimpleNamespace
+
+import torch
+
+from helpers import benchmark
+from helpers.kernel_candidate import candidate_for
+from workloads.core import case_id
+
+ROOT = Path(__file__).resolve().parent
+STUDY = ROOT.parent / "kernel-retest.Bz2pcsBF" / "study"
+sys.path.insert(0, str(STUDY))
+if not hasattr(benchmark, "_destination_index"):
+    benchmark._destination_index = lambda op: 1 if op in ("bitwise_not", "flip") else 2
+
+from collect import DEVICES, inputs, profile_scope, sample
+from trace_reader import kineto
+
+OPS = dict(add=operator.add, subtract=operator.sub, multiply=operator.mul,
+           bitwise_and=operator.and_, bitwise_not=operator.invert)
+
+
+def packed(round_number, output):
+    sys.path.insert(0, str(STUDY / "roofline"))
+    from roofline import capture
+    from resources import BLOCK, SIZES
+
+    def configs():
+        for size in SIZES:
+            elements = size // (8 * BLOCK) * BLOCK
+            yield dict(id=f"1r1w_4b_{size}", kernel="roof_memory", resource="1r1w_4b",
+                       elements=elements, itemsize=4, reads=1, working_set_bytes=8 * elements)
+
+    capture.configs = configs
+    capture.collect(SimpleNamespace(device="h100", round=round_number, output=output, smoke=False))
+
+
+def candidates(round_number, output):
+    uuid, bus, name = DEVICES["h100"]
+    assert torch.cuda.device_count() == 1
+    props = torch.cuda.get_device_properties(0)
+    assert (str(props.uuid).lower().removeprefix("gpu-"), props.pci_bus_id, props.name) == (uuid, bus, name)
+    stream = torch.cuda.Stream()
+    assert stream.cuda_stream and props.pci_domain_id == props.pci_device_id == 0
+    cases = json.loads((STUDY / "cases.json").read_text())
+    cases += json.loads((ROOT.parent / "nv-relative-closeout-20261208" / "cases.json").read_text())
+    output.mkdir()
+    records = {}
+    queues = set()
+    with torch.cuda.stream(stream):
+        eviction = torch.full((256 * 2**20,), 53, dtype=torch.uint8, device="cuda")
+        buffers = eviction, torch.empty_like(eviction)
+        for index, item in enumerate(cases if round_number % 2 == 0 else list(reversed(cases))):
+            key, config = item["case_id"], item["config"]
+            assert case_id(config) == key
+            src, input_sha = inputs(config)
+            dst = torch.empty_like(src[0])
+            tensors = (*src, dst)
+            if config["op_name"] == "multiply" and "scale" in config["params"]:
+                assert config["params"]["scale"] == 1
+                tensors = (*tensors, 1.0)
+            call = candidate_for(config["op_name"], "nvidia").prepare(*tensors)
+            expected = OPS[config["op_name"]](*src)
+            assert call() is dst
+            torch.testing.assert_close(dst, expected, rtol=0, atol=0)
+            del expected
+            with profile_scope("h100", "trace", output) as profile:
+                windows = list(sample({"flagcv": call}, stream, buffers, None, profile,
+                                      "trace", key, round_number, index))
+            trace = output / f"{key}.json"
+            profile.export_chrome_trace(str(trace))
+            samples = defaultdict(dict)
+            for window, batch in zip(windows, kineto(trace, windows), strict=True):
+                assert len(batch) == 1, (window, batch)
+                name, elapsed, queue, device, grid = batch[0]
+                queues.add((queue, device))
+                assert name == call.dispatch["function"] and math.isfinite(elapsed) and elapsed > 0
+                geometry = call.dispatch["grid"]
+                assert grid[:len(geometry)] == geometry
+                assert window["trial"] not in samples[window["cache"]]
+                samples[window["cache"]][window["trial"]] = elapsed
+            assert set(samples) == {"reused", "evicted"}
+            assert all(set(v) == set(range(5)) for v in samples.values())
+            records[key] = dict(config=config, input_sha256=input_sha, kernel_dispatch=call.dispatch,
+                                alignment_bytes=4 if all(t.data_ptr() % 4 == 0 for t in (*src, dst)) else 1,
+                                samples_us={k: [v[i] for i in range(5)] for k, v in samples.items()},
+                                trace_sha256=hashlib.sha256(trace.read_bytes()).hexdigest())
+            with (output / "windows.jsonl").open("a") as log:
+                for window in windows:
+                    log.write(json.dumps(window) + "\n")
+            print(round_number, key, flush=True)
+    assert len(queues) == 1 and len(records) == len(cases)
+    data = dict(round=round_number, pid=os.getpid(), uuid=uuid, queue=list(queues)[0],
+                pci=f"0000:{bus:02x}:00.0", stream=stream.cuda_stream, cases=records,
+                torch=str(torch.__version__), tool="kineto")
+    (output / "receipt.json").write_text(json.dumps(data, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("kind", choices=("packed", "candidate"))
+    parser.add_argument("round", type=int, choices=range(3))
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    {"packed": packed, "candidate": candidates}[args.kind](args.round, args.output)

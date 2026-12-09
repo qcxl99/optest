@@ -1,0 +1,130 @@
+{
+  "device": "h100",
+  "uuid": "cc248ebf-79d0-42d7-da65-99d1ef6f4ed1",
+  "pci": "0000:19:00.0",
+  "domain": "profiler_kernel",
+  "stream_handle": 188954496,
+  "pid": 1424773,
+  "round": 0,
+  "configurations": [
+    {
+      "id": "1r1w_4b_6144",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 512,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 4096
+    },
+    {
+      "id": "1r1w_4b_65536",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 8192,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 65536
+    },
+    {
+      "id": "1r1w_4b_1048576",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 131072,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 1048576
+    },
+    {
+      "id": "1r1w_4b_7340032",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 917504,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 7340032
+    },
+    {
+      "id": "1r1w_4b_9437184",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 1179648,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 9437184
+    },
+    {
+      "id": "1r1w_4b_50331648",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 6291456,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 50331648
+    },
+    {
+      "id": "1r1w_4b_54525952",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 6815744,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 54525952
+    },
+    {
+      "id": "1r1w_4b_201326592",
+      "kernel": "roof_memory",
+      "resource": "1r1w_4b",
+      "elements": 25165824,
+      "itemsize": 4,
+      "reads": 1,
+      "working_set_bytes": 201326592
+    }
+  ],
+  "torch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "hip": null,
+  "triton": "3.6.0",
+  "numpy": "1.26.4",
+  "props": "_CudaDeviceProperties(name='NVIDIA H100 80GB HBM3', major=9, minor=0, total_memory=81079MB, multi_processor_count=132, uuid=cc248ebf-79d0-42d7-da65-99d1ef6f4ed1, pci_bus_id=25, pci_device_id=0, pci_domain_id=0, L2_cache_size=50MB)",
+  "artifacts": {
+    "1r1w_4b_6144": {
+      "1r1w_4b_6144.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_6144.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    },
+    "1r1w_4b_65536": {
+      "1r1w_4b_65536.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_65536.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    },
+    "1r1w_4b_1048576": {
+      "1r1w_4b_1048576.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_1048576.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    },
+    "1r1w_4b_7340032": {
+      "1r1w_4b_7340032.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_7340032.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    },
+    "1r1w_4b_9437184": {
+      "1r1w_4b_9437184.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_9437184.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    },
+    "1r1w_4b_50331648": {
+      "1r1w_4b_50331648.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_50331648.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    },
+    "1r1w_4b_54525952": {
+      "1r1w_4b_54525952.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_54525952.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    },
+    "1r1w_4b_201326592": {
+      "1r1w_4b_201326592.ptx": "cb5b4f168262337dc880a1ad38bdb318a5d7cc70ce877e07218ffd9e54cb9cfa",
+      "1r1w_4b_201326592.cubin": "c64ba00da1b92bfb62ceb08dfedb5a37b46f9cb13aeb40159812260dbe2b7358"
+    }
+  },
+  "seed": 112701,
+  "sources": {
+    "capture.py": "0904270929f2ac6d7ec8f21f788953044a752de01c44d8124de96a58c0703683",
+    "resources.py": "b9517a31ea1029a532d392765258d191122c7567c9a92e7d70f651b3b9ed0c36",
+    "protocol.md": "6482151198ce3f87fb039914dcf1212ff30b69af72d19e700d551e984667b015"
+  },
+  "elapsed_s": 2.8722865525633097
+}

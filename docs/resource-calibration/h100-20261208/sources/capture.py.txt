@@ -1,0 +1,187 @@
+"""Measure independent resource probes using only device kernel duration."""
+
+import argparse
+import contextlib
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import triton
+import triton.language as tl
+
+from resources import BLOCK, CACHES, DEVICES, EVICTION_BYTES, ROUNDS, TRIALS, configs
+
+ROOT = Path(__file__).resolve().parent
+SEED = 112701
+
+
+@triton.jit
+def roof_touch(src, dst):
+    tl.store(dst, tl.load(src))
+
+
+@triton.jit
+def roof_memory(left, right, dest, two_inputs: tl.constexpr, block: tl.constexpr):
+    index = tl.program_id(0) * block + tl.arange(0, block)
+    value = tl.load(left + index)
+    if two_inputs:
+        value = value ^ tl.load(right + index)
+    tl.store(dest + index, value)
+
+
+@triton.jit
+def step(value, factor, bias, fp: tl.constexpr):
+    if fp:
+        value = value * factor
+    else:
+        value = value ^ factor
+    return value + bias
+
+
+@triton.jit
+def roof_compute(src, dest, factor, bias, steps, fp: tl.constexpr, block: tl.constexpr):
+    # Four independent register chains per thread, with no memory access in the loop.
+    i0 = tl.program_id(0) * (4 * block) + tl.arange(0, block)
+    i1, i2, i3 = i0 + block, i0 + 2 * block, i0 + 3 * block
+    x0, x1, x2, x3 = tl.load(src + i0), tl.load(src + i1), tl.load(src + i2), tl.load(src + i3)
+    for _ in tl.range(0, steps, loop_unroll_factor=1):
+        x0 = step(x0, factor, bias, fp)
+        x1 = step(x1, factor, bias, fp)
+        x2 = step(x2, factor, bias, fp)
+        x3 = step(x3, factor, bias, fp)
+    tl.store(dest + i0, x0)
+    tl.store(dest + i1, x1)
+    tl.store(dest + i2, x2)
+    tl.store(dest + i3, x3)
+
+
+def prepare(config):
+    rng = np.random.default_rng(SEED)
+    n, resource = config["elements"], config["resource"]
+    probes = [0] if n == 1 else [0, 1, n // 4, n // 2, n - 1]
+    launch = dict(num_warps=4, num_stages=1)
+    if resource == "latency":
+        src = torch.tensor([42], dtype=torch.int32, device="cuda")
+        dst = torch.empty_like(src)
+        return lambda: roof_touch[(1,)](src, dst, num_warps=1, num_stages=1), dst, probes, [42]
+    if "reads" in config:
+        byte = config["itemsize"] == 1
+        dtype = np.uint8 if byte else np.int32
+        limits = (0, 256) if byte else (-2**31, 2**31)
+        host = [rng.integers(*limits, n, dtype=dtype) for _ in range(config["reads"])]
+        left, *right = (torch.from_numpy(a).to("cuda") for a in host)
+        dst = torch.empty_like(left)
+        expected = host[0][probes]
+        if right:
+            expected ^= host[1][probes]
+        return lambda: roof_memory[(n // BLOCK,)](
+            left, right[0] if right else left, dst, bool(right), BLOCK, **launch
+        ), dst, probes, expected
+    fp = resource == "fp32"
+    host = rng.random(n, dtype=np.float32) if fp else rng.integers(0, 65536, n, dtype=np.int32)
+    src = torch.from_numpy(host).to("cuda")
+    dst = torch.empty_like(src)
+    factor, bias = (0.999755859375, 0.0001220703125) if fp else (0x5555, 3)
+    expected = host[probes]
+    for _ in range(config["steps"]):
+        expected = (expected * np.float32(factor) if fp else expected ^ factor) + bias
+    return lambda: roof_compute[(n // (4 * BLOCK),)](
+        src, dst, factor, bias, config["steps"], fp, BLOCK, enable_fp_fusion=False, **launch
+    ), dst, probes, expected
+
+
+def scope(device):
+    if device == "bw1000":
+        return contextlib.nullcontext()
+    return torch.profiler.profile(
+        activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA]
+    )
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest() if hasattr(hashlib, "file_digest") else (
+            hashlib.sha256(stream.read()).hexdigest()
+        )
+
+
+def collect(args):
+    start = time.monotonic()
+    uuid, bus, name, _ = DEVICES[args.device]
+    assert torch.cuda.device_count() == 1
+    props = torch.cuda.get_device_properties(0)
+    assert str(props.uuid).lower().removeprefix("gpu-") == uuid and props.name == name
+    assert (props.pci_domain_id, props.pci_bus_id, props.pci_device_id) == (0, bus, 0)
+    assert bool(torch.version.hip) == (args.device == "bw1000")
+    stream = torch.cuda.Stream()
+    assert stream.cuda_stream
+    selected = list(configs())
+    if args.smoke:
+        selected = [selected[i] for i in (0, 1, 9, 17, 25, 26)]
+    elif args.round % 2:
+        selected.reverse()
+    args.output.mkdir()
+    artifacts = {}
+    with torch.cuda.stream(stream), (args.output / "samples.jsonl").open("w", buffering=1) as samples:
+        evict = torch.full((EVICTION_BYTES,), 53, dtype=torch.uint8, device="cuda")
+        scratch = torch.empty_like(evict)
+        for index, config in enumerate(selected):
+            key = config["id"]
+            call, dst, probes, expected = prepare(config)
+            compiled = call()
+            np.testing.assert_array_equal(dst[probes].cpu().numpy(), expected)
+            files = artifacts[key] = {}
+            for kind in ("amdgcn", "hsaco") if args.device == "bw1000" else ("ptx", "cubin"):
+                payload = compiled.asm[kind]
+                path = args.output / f"{key}.{kind}"
+                if isinstance(payload, bytes):
+                    path.write_bytes(payload)
+                else:
+                    path.write_text(payload)
+                files[path.name] = digest(path)
+            caches = CACHES if (args.round + index) % 2 == 0 else CACHES[::-1]
+            with scope(args.device) as profile:
+                for cache in caches:
+                    for trial in range(TRIALS):
+                        if cache == "reused":
+                            for _ in range(3):
+                                call()
+                        else:
+                            scratch.copy_(evict)
+                        stream.synchronize()
+                        marker = f"roofline/{key}/{cache}/{args.round}/{trial}"
+                        annotation = torch.profiler.record_function(marker) if profile is not None else contextlib.nullcontext()
+                        with annotation:
+                            begin_ns = time.time_ns()
+                            call()
+                            stream.synchronize()
+                            end_ns = time.time_ns()
+                        row = dict(case_id=key, cache=cache, trial=trial, round=args.round,
+                                   marker=marker, begin_ns=begin_ns, end_ns=end_ns, pid=os.getpid())
+                        samples.write(json.dumps(row) + "\n")
+            if profile is not None:
+                profile.export_chrome_trace(str(args.output / f"{key}.json"))
+            print(f"{args.round} {key}", flush=True)
+        assert scratch[0].item() == 53
+    receipt = dict(
+        device=args.device, uuid=uuid, pci=f"0000:{bus:02x}:00.0", domain="profiler_kernel",
+        stream_handle=stream.cuda_stream, pid=os.getpid(), round=args.round, configurations=selected,
+        torch=str(torch.__version__), cuda=torch.version.cuda, hip=torch.version.hip, triton=triton.__version__,
+        numpy=np.__version__, props=str(props), artifacts=artifacts, seed=SEED,
+        sources={name: digest(ROOT / name) for name in ("capture.py", "resources.py", "protocol.md")},
+        elapsed_s=time.monotonic() - start,
+    )
+    (args.output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("device", choices=DEVICES)
+    parser.add_argument("round", type=int, choices=ROUNDS)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--smoke", action="store_true")
+    collect(parser.parse_args())

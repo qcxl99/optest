@@ -1,0 +1,1063 @@
+{
+  "device": "h100",
+  "uuid": "cc248ebf-79d0-42d7-da65-99d1ef6f4ed1",
+  "pci": "0000:19:00.0",
+  "nominal_l2_bytes": 52428800,
+  "domain": "profiler_kernel",
+  "points": [
+    {
+      "id": "touch",
+      "kernel": "roof_touch",
+      "resource": "latency",
+      "elements": 1,
+      "itemsize": 4,
+      "cache": "reused",
+      "rounds_us": [
+        1.024,
+        1.056,
+        1.024
+      ],
+      "duration_us": 1.024,
+      "round_max_min": 1.03125,
+      "rate_per_us": null,
+      "rate_unit": null
+    },
+    {
+      "id": "touch",
+      "kernel": "roof_touch",
+      "resource": "latency",
+      "elements": 1,
+      "itemsize": 4,
+      "cache": "evicted",
+      "rounds_us": [
+        1.184,
+        1.312,
+        1.184
+      ],
+      "duration_us": 1.184,
+      "round_max_min": 1.1081081081081081,
+      "rate_per_us": null,
+      "rate_unit": null
+    },
+    {
+      "id": "1r1w_1b_6144",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 3072,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 6144,
+      "cache": "reused",
+      "rounds_us": [
+        0.992,
+        1.024,
+        1.024
+      ],
+      "duration_us": 1.024,
+      "round_max_min": 1.032258064516129,
+      "rate_per_us": 6000.0,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_6144",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 3072,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 6144,
+      "cache": "evicted",
+      "rounds_us": [
+        1.184,
+        1.185,
+        1.28
+      ],
+      "duration_us": 1.185,
+      "round_max_min": 1.0810810810810811,
+      "rate_per_us": 5184.810126582278,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_65536",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 32768,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 65536,
+      "cache": "reused",
+      "rounds_us": [
+        1.024,
+        1.056,
+        1.024
+      ],
+      "duration_us": 1.024,
+      "round_max_min": 1.03125,
+      "rate_per_us": 64000.0,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_65536",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 32768,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 65536,
+      "cache": "evicted",
+      "rounds_us": [
+        1.439,
+        1.344,
+        1.471
+      ],
+      "duration_us": 1.439,
+      "round_max_min": 1.0944940476190477,
+      "rate_per_us": 45542.738012508686,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_1048576",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 524288,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 1048576,
+      "cache": "reused",
+      "rounds_us": [
+        1.633,
+        1.632,
+        1.632
+      ],
+      "duration_us": 1.632,
+      "round_max_min": 1.0006127450980393,
+      "rate_per_us": 642509.8039215687,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_1048576",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 524288,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 1048576,
+      "cache": "evicted",
+      "rounds_us": [
+        1.857,
+        1.92,
+        1.856
+      ],
+      "duration_us": 1.857,
+      "round_max_min": 1.0344827586206895,
+      "rate_per_us": 564661.281637049,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_7340032",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 3670016,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 7340032,
+      "cache": "reused",
+      "rounds_us": [
+        5.376,
+        5.376,
+        5.344
+      ],
+      "duration_us": 5.376,
+      "round_max_min": 1.0059880239520957,
+      "rate_per_us": 1365333.3333333333,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_7340032",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 3670016,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 7340032,
+      "cache": "evicted",
+      "rounds_us": [
+        5.631,
+        5.6,
+        5.6
+      ],
+      "duration_us": 5.6,
+      "round_max_min": 1.0055357142857144,
+      "rate_per_us": 1310720.0,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_9437184",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 4718592,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 9437184,
+      "cache": "reused",
+      "rounds_us": [
+        6.592,
+        6.592,
+        6.592
+      ],
+      "duration_us": 6.592,
+      "round_max_min": 1.0,
+      "rate_per_us": 1431611.650485437,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_9437184",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 4718592,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 9437184,
+      "cache": "evicted",
+      "rounds_us": [
+        6.816,
+        6.88,
+        6.848
+      ],
+      "duration_us": 6.848,
+      "round_max_min": 1.0093896713615023,
+      "rate_per_us": 1378093.4579439252,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_50331648",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 25165824,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 50331648,
+      "cache": "reused",
+      "rounds_us": [
+        30.816,
+        30.784,
+        30.816
+      ],
+      "duration_us": 30.816,
+      "round_max_min": 1.001039501039501,
+      "rate_per_us": 1633295.9501557632,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_50331648",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 25165824,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 50331648,
+      "cache": "evicted",
+      "rounds_us": [
+        30.848,
+        30.816,
+        30.848
+      ],
+      "duration_us": 30.848,
+      "round_max_min": 1.0010384215991692,
+      "rate_per_us": 1631601.6597510374,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_54525952",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 27262976,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 54525952,
+      "cache": "reused",
+      "rounds_us": [
+        33.504,
+        33.312,
+        33.312
+      ],
+      "duration_us": 33.312,
+      "round_max_min": 1.005763688760807,
+      "rate_per_us": 1636826.1287223825,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_54525952",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 27262976,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 54525952,
+      "cache": "evicted",
+      "rounds_us": [
+        33.536,
+        33.28,
+        33.248
+      ],
+      "duration_us": 33.28,
+      "round_max_min": 1.0086621751684313,
+      "rate_per_us": 1638400.0,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_201326592",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 100663296,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 201326592,
+      "cache": "reused",
+      "rounds_us": [
+        119.679,
+        119.616,
+        119.616
+      ],
+      "duration_us": 119.616,
+      "round_max_min": 1.0005266853932584,
+      "rate_per_us": 1683107.544141252,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "1r1w_1b_201326592",
+      "kernel": "roof_memory",
+      "resource": "1r1w_1b",
+      "elements": 100663296,
+      "itemsize": 1,
+      "reads": 1,
+      "working_set_bytes": 201326592,
+      "cache": "evicted",
+      "rounds_us": [
+        119.679,
+        119.775,
+        119.679
+      ],
+      "duration_us": 119.679,
+      "round_max_min": 1.0008021457398542,
+      "rate_per_us": 1682221.542626526,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_6144",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 2048,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 6144,
+      "cache": "reused",
+      "rounds_us": [
+        1.024,
+        1.024,
+        1.024
+      ],
+      "duration_us": 1.024,
+      "round_max_min": 1.0,
+      "rate_per_us": 6000.0,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_6144",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 2048,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 6144,
+      "cache": "evicted",
+      "rounds_us": [
+        1.28,
+        1.248,
+        1.184
+      ],
+      "duration_us": 1.248,
+      "round_max_min": 1.0810810810810811,
+      "rate_per_us": 4923.076923076923,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_65536",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 21504,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 64512,
+      "cache": "reused",
+      "rounds_us": [
+        1.024,
+        1.056,
+        1.024
+      ],
+      "duration_us": 1.024,
+      "round_max_min": 1.03125,
+      "rate_per_us": 63000.0,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_65536",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 21504,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 64512,
+      "cache": "evicted",
+      "rounds_us": [
+        1.44,
+        1.408,
+        1.472
+      ],
+      "duration_us": 1.44,
+      "round_max_min": 1.0454545454545454,
+      "rate_per_us": 44800.0,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_1048576",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 349184,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 1047552,
+      "cache": "reused",
+      "rounds_us": [
+        1.441,
+        1.44,
+        1.44
+      ],
+      "duration_us": 1.44,
+      "round_max_min": 1.0006944444444446,
+      "rate_per_us": 727466.6666666667,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_1048576",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 349184,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 1047552,
+      "cache": "evicted",
+      "rounds_us": [
+        1.888,
+        1.888,
+        1.857
+      ],
+      "duration_us": 1.888,
+      "round_max_min": 1.0166935918147548,
+      "rate_per_us": 554847.4576271187,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_7340032",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 2446336,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 7339008,
+      "cache": "reused",
+      "rounds_us": [
+        3.968,
+        3.967,
+        3.936
+      ],
+      "duration_us": 3.967,
+      "round_max_min": 1.008130081300813,
+      "rate_per_us": 1850014.620620116,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_7340032",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 2446336,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 7339008,
+      "cache": "evicted",
+      "rounds_us": [
+        4.704,
+        4.768,
+        4.736
+      ],
+      "duration_us": 4.736,
+      "round_max_min": 1.0136054421768708,
+      "rate_per_us": 1549621.6216216218,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_9437184",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 3145728,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 9437184,
+      "cache": "reused",
+      "rounds_us": [
+        4.768,
+        4.8,
+        4.768
+      ],
+      "duration_us": 4.768,
+      "round_max_min": 1.0067114093959733,
+      "rate_per_us": 1979275.167785235,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_9437184",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 3145728,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 9437184,
+      "cache": "evicted",
+      "rounds_us": [
+        5.504,
+        5.599,
+        5.568
+      ],
+      "duration_us": 5.568,
+      "round_max_min": 1.0172601744186047,
+      "rate_per_us": 1694896.551724138,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_50331648",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 16777216,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 50331648,
+      "cache": "reused",
+      "rounds_us": [
+        21.184,
+        21.216,
+        21.152
+      ],
+      "duration_us": 21.184,
+      "round_max_min": 1.0030257186081695,
+      "rate_per_us": 2375927.49244713,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_50331648",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 16777216,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 50331648,
+      "cache": "evicted",
+      "rounds_us": [
+        22.048,
+        22.24,
+        21.952
+      ],
+      "duration_us": 22.048,
+      "round_max_min": 1.0131195335276966,
+      "rate_per_us": 2282821.4804063863,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_54525952",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 18174976,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 54524928,
+      "cache": "reused",
+      "rounds_us": [
+        22.848,
+        22.784,
+        22.784
+      ],
+      "duration_us": 22.784,
+      "round_max_min": 1.002808988764045,
+      "rate_per_us": 2393123.595505618,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_54525952",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 18174976,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 54524928,
+      "cache": "evicted",
+      "rounds_us": [
+        23.616,
+        23.553,
+        23.776
+      ],
+      "duration_us": 23.616,
+      "round_max_min": 1.0094680083216574,
+      "rate_per_us": 2308813.0081300815,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_201326592",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 67108864,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 201326592,
+      "cache": "reused",
+      "rounds_us": [
+        80.641,
+        80.671,
+        80.704
+      ],
+      "duration_us": 80.671,
+      "round_max_min": 1.000781240312,
+      "rate_per_us": 2495650.134496907,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_1b_201326592",
+      "kernel": "roof_memory",
+      "resource": "2r1w_1b",
+      "elements": 67108864,
+      "itemsize": 1,
+      "reads": 2,
+      "working_set_bytes": 201326592,
+      "cache": "evicted",
+      "rounds_us": [
+        81.28,
+        81.599,
+        81.312
+      ],
+      "duration_us": 81.312,
+      "round_max_min": 1.0039247047244095,
+      "rate_per_us": 2475976.3872491145,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_6144",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 512,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 6144,
+      "cache": "reused",
+      "rounds_us": [
+        1.056,
+        1.025,
+        1.056
+      ],
+      "duration_us": 1.056,
+      "round_max_min": 1.0302439024390244,
+      "rate_per_us": 5818.181818181818,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_6144",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 512,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 6144,
+      "cache": "evicted",
+      "rounds_us": [
+        1.216,
+        1.28,
+        1.248
+      ],
+      "duration_us": 1.248,
+      "round_max_min": 1.0526315789473684,
+      "rate_per_us": 4923.076923076923,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_65536",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 5120,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 61440,
+      "cache": "reused",
+      "rounds_us": [
+        1.056,
+        1.056,
+        1.056
+      ],
+      "duration_us": 1.056,
+      "round_max_min": 1.0,
+      "rate_per_us": 58181.81818181818,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_65536",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 5120,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 61440,
+      "cache": "evicted",
+      "rounds_us": [
+        1.44,
+        1.44,
+        1.44
+      ],
+      "duration_us": 1.44,
+      "round_max_min": 1.0,
+      "rate_per_us": 42666.66666666667,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_1048576",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 87040,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 1044480,
+      "cache": "reused",
+      "rounds_us": [
+        1.184,
+        1.184,
+        1.184
+      ],
+      "duration_us": 1.184,
+      "round_max_min": 1.0,
+      "rate_per_us": 882162.1621621622,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_1048576",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 87040,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 1044480,
+      "cache": "evicted",
+      "rounds_us": [
+        1.855,
+        1.824,
+        1.824
+      ],
+      "duration_us": 1.824,
+      "round_max_min": 1.0169956140350878,
+      "rate_per_us": 572631.5789473684,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_7340032",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 611328,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 7335936,
+      "cache": "reused",
+      "rounds_us": [
+        1.984,
+        1.984,
+        1.984
+      ],
+      "duration_us": 1.984,
+      "round_max_min": 1.0,
+      "rate_per_us": 3697548.3870967743,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_7340032",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 611328,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 7335936,
+      "cache": "evicted",
+      "rounds_us": [
+        4.48,
+        4.544,
+        4.416
+      ],
+      "duration_us": 4.48,
+      "round_max_min": 1.0289855072463767,
+      "rate_per_us": 1637485.714285714,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_9437184",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 786432,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 9437184,
+      "cache": "reused",
+      "rounds_us": [
+        2.176,
+        2.208,
+        2.176
+      ],
+      "duration_us": 2.176,
+      "round_max_min": 1.0147058823529411,
+      "rate_per_us": 4336941.176470588,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_9437184",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 786432,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 9437184,
+      "cache": "evicted",
+      "rounds_us": [
+        5.056,
+        5.152,
+        5.088
+      ],
+      "duration_us": 5.088,
+      "round_max_min": 1.018987341772152,
+      "rate_per_us": 1854792.4528301887,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_50331648",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 4194304,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 50331648,
+      "cache": "reused",
+      "rounds_us": [
+        15.904,
+        16.448,
+        15.872
+      ],
+      "duration_us": 15.904,
+      "round_max_min": 1.0362903225806452,
+      "rate_per_us": 3164716.2977867206,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_50331648",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 4194304,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 50331648,
+      "cache": "evicted",
+      "rounds_us": [
+        18.368,
+        18.464,
+        18.624
+      ],
+      "duration_us": 18.464,
+      "round_max_min": 1.0139372822299653,
+      "rate_per_us": 2725934.142114385,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_54525952",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 4543488,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 54521856,
+      "cache": "reused",
+      "rounds_us": [
+        18.112,
+        17.856,
+        18.016
+      ],
+      "duration_us": 18.016,
+      "round_max_min": 1.014336917562724,
+      "rate_per_us": 3026301.953818828,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_54525952",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 4543488,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 54521856,
+      "cache": "evicted",
+      "rounds_us": [
+        20.128,
+        20.384,
+        20.096
+      ],
+      "duration_us": 20.128,
+      "round_max_min": 1.0143312101910829,
+      "rate_per_us": 2708756.756756757,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_201326592",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 16777216,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 201326592,
+      "cache": "reused",
+      "rounds_us": [
+        66.144,
+        66.72,
+        66.783
+      ],
+      "duration_us": 66.72,
+      "round_max_min": 1.009660740203193,
+      "rate_per_us": 3017484.892086331,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "2r1w_4b_201326592",
+      "kernel": "roof_memory",
+      "resource": "2r1w_4b",
+      "elements": 16777216,
+      "itemsize": 4,
+      "reads": 2,
+      "working_set_bytes": 201326592,
+      "cache": "evicted",
+      "rounds_us": [
+        66.752,
+        67.744,
+        66.975
+      ],
+      "duration_us": 66.975,
+      "round_max_min": 1.0148609779482263,
+      "rate_per_us": 3005996.1478163498,
+      "rate_unit": "bytes/us"
+    },
+    {
+      "id": "fp32",
+      "kernel": "roof_compute",
+      "resource": "fp32",
+      "elements": 1048576,
+      "itemsize": 4,
+      "steps": 256,
+      "logical_ops": 536870912,
+      "cache": "reused",
+      "rounds_us": [
+        20.224,
+        20.224,
+        20.192
+      ],
+      "duration_us": 20.224,
+      "round_max_min": 1.0015847860538827,
+      "rate_per_us": 26546227.848101266,
+      "rate_unit": "logical_ops/us"
+    },
+    {
+      "id": "fp32",
+      "kernel": "roof_compute",
+      "resource": "fp32",
+      "elements": 1048576,
+      "itemsize": 4,
+      "steps": 256,
+      "logical_ops": 536870912,
+      "cache": "evicted",
+      "rounds_us": [
+        22.08,
+        22.048,
+        22.177
+      ],
+      "duration_us": 22.08,
+      "round_max_min": 1.005850870827286,
+      "rate_per_us": 24314805.797101453,
+      "rate_unit": "logical_ops/us"
+    },
+    {
+      "id": "int_logic",
+      "kernel": "roof_compute",
+      "resource": "int_logic",
+      "elements": 1048576,
+      "itemsize": 4,
+      "steps": 256,
+      "logical_ops": 536870912,
+      "cache": "reused",
+      "rounds_us": [
+        21.759,
+        21.696,
+        21.664
+      ],
+      "duration_us": 21.696,
+      "round_max_min": 1.0043851550960117,
+      "rate_per_us": 24745156.34218289,
+      "rate_unit": "logical_ops/us"
+    },
+    {
+      "id": "int_logic",
+      "kernel": "roof_compute",
+      "resource": "int_logic",
+      "elements": 1048576,
+      "itemsize": 4,
+      "steps": 256,
+      "logical_ops": 536870912,
+      "cache": "evicted",
+      "rounds_us": [
+        23.391,
+        23.36,
+        23.456
+      ],
+      "duration_us": 23.391,
+      "round_max_min": 1.0041095890410958,
+      "rate_per_us": 22952029.07101022,
+      "rate_unit": "logical_ops/us"
+    }
+  ],
+  "receipts": [
+    {
+      "file": "results/h100-roofline/trace-0/receipt.json",
+      "sha256": "32cdc8534e8ccc28d4476e635613528bfaef49fc689ccc5bbe9402cff874c1e0",
+      "pid": 1352136,
+      "queue": [
+        13,
+        0
+      ],
+      "elapsed_s": 2.9734510015696287
+    },
+    {
+      "file": "results/h100-roofline/trace-1/receipt.json",
+      "sha256": "d9a7d87fd6125554666a094fb1b9ac6f204d14293d5a1278821090c15a261ccb",
+      "pid": 1352226,
+      "queue": [
+        13,
+        0
+      ],
+      "elapsed_s": 4.2159359864890575
+    },
+    {
+      "file": "results/h100-roofline/trace-2/receipt.json",
+      "sha256": "f6f522928f5d145ed84005dab4fa3d82a46c0a2cd9249bd9c62781bf89a55454",
+      "pid": 1352321,
+      "queue": [
+        13,
+        0
+      ],
+      "elapsed_s": 3.2899056132882833
+    }
+  ]
+}

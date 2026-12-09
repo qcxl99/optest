@@ -1,0 +1,28 @@
+"""Frozen, operator-independent resource probes for the Roofline pilot."""
+
+BLOCK = 512
+ROUNDS = (0, 1, 2)
+TRIALS = 5
+CACHES = ("reused", "evicted")
+EVICTION_BYTES = 256 * 2**20
+DEVICES = {
+    "bw1000": ("30303134-6261-3839-3233-303433303831", 54, "BW", 8 * 2**20),
+    "h100": ("cc248ebf-79d0-42d7-da65-99d1ef6f4ed1", 25, "NVIDIA H100 80GB HBM3", 50 * 2**20),
+}
+SIZES = (6 * 2**10, 64 * 2**10, 2**20, 7 * 2**20, 9 * 2**20, 48 * 2**20, 52 * 2**20, 192 * 2**20)
+
+
+def configs():
+    yield dict(id="touch", kernel="roof_touch", resource="latency", elements=1, itemsize=4)
+    for reads, itemsize in ((1, 1), (2, 1), (2, 4)):
+        resource = f"{reads}r1w_{itemsize}b"
+        for size in SIZES:
+            unit = (reads + 1) * itemsize
+            elements = size // (BLOCK * unit) * BLOCK
+            yield dict(id=f"{resource}_{size}", kernel="roof_memory", resource=resource,
+                       elements=elements, itemsize=itemsize, reads=reads,
+                       working_set_bytes=elements * unit)
+    for resource in ("fp32", "int_logic"):
+        elements, steps = 2**20, 256
+        yield dict(id=resource, kernel="roof_compute", resource=resource, elements=elements,
+                   itemsize=4, steps=steps, logical_ops=elements * steps * 2)
